@@ -1,0 +1,30 @@
+bridget:
+  ade-url: https://adelb.univ-lyon1.fr/jsp/custom/modules/plannings/anonymous_cal.jsp?resources=34859,94952&projectId=0&calType=ical&firstDate=2024-08-19&lastDate=2025-08-01
+  notion:
+    api-key: secret_j0CpjXm5shiLp21TYhXjc0OncIiTlR80yqiD9c9XNk8
+    db: 0aa9d7ff-30e4-43db-bb64-87acd02fe7c0
+    courses:
+      AFGSU: 1ed49e73d7a04ccabfee267350e9a7b6
+      BMCP: 9b4155c2b2e244d9a63c04913101865f
+      Cardiologie: cbaab98c8d2e44e980f5528f7cdef907
+      HGE: 07f3b5c2aabf42c2b61c9ba231f904f9
+      SHS: 0fa2d7158b2e486cb52a2de30fcf161e
+      Imagerie: 20dbf4543de1417ea7679e46f3bbc25f
+      Pneumologie: 44371f0ec74b4fe4b2d58908c7e62836
+      LCA: 93462e6e61ea468aa35e6402fd897101
+      Semiologie Generale: 2a24ecd58c3047b188201be8abe9a993
+  discord:
+    token: NzIxNTMwNzU2Nzg2MDI4NTQ5.GdRLJr.Dkq_rbzcp_6EsgixRq87cgcc185eEQ2bWcvTfU
+    guild: 643515185558192151
+    channel: 1278422439440814112
+  emotes:
+    AFGSU: 🚑
+    BMCP: 🦠
+    Cardiologie: 🫀
+    HGE: 🪠
+    SHS: 👥
+    Imagerie: 🩻
+    Pneumologie: 🫁
+    LCA: 📰
+    Semiologie Generale: 🔍
+    Autre: ❓
