@@ -2,6 +2,8 @@ package dev.alex6.bridget.discord;
 
 import dev.alex6.bridget.mongo.Course;
 import dev.alex6.bridget.mongo.CourseRepository;
+import dev.alex6.bridget.mongo.Subject;
+import dev.alex6.bridget.mongo.SubjectRepository;
 import dev.alex6.bridget.util.DiscordUtils;
 import dev.alex6.bridget.util.TextUtils;
 import discord4j.core.event.domain.interaction.ChatInputAutoCompleteEvent;
@@ -32,16 +34,11 @@ import java.util.stream.Collectors;
 public class CourseCommands implements SlashCommand, AutocompleteListener {
     private final CourseRepository courseRepository;
     private static final Logger logger = LoggerFactory.getLogger(CourseCommands.class);
+    private final SubjectRepository subjectRepository;
 
-    public CourseCommands(CourseRepository courseRepository) {
+    public CourseCommands(CourseRepository courseRepository, SubjectRepository subjectRepository) {
         this.courseRepository = courseRepository;
-    }
-
-    private @Nullable String reverseDiscordNormalization(String input) {
-        for (String courseName : Course.VALID_COURSE_NAMES) {
-            if (DiscordUtils.sanitizeString(courseName).equals(input)) return courseName;
-        }
-        return null;
+        this.subjectRepository = subjectRepository;
     }
 
     @Override
@@ -49,13 +46,13 @@ public class CourseCommands implements SlashCommand, AutocompleteListener {
         ApplicationCommandInteractionOption subOption = event.getOptions().getFirst();
         String sub = subOption.getName();
         if (sub.equals("list")) {
-            String ue = reverseDiscordNormalization(
-                    subOption.getOption("ue")
-                            .flatMap(ApplicationCommandInteractionOption::getValue)
-                            .map(ApplicationCommandInteractionOptionValue::asString)
-                            .orElseThrow()
-            );
-            return event.deferReply().then(courseRepository.findByCourse(ue)
+            String ue = subOption.getOption("ue")
+                    .flatMap(ApplicationCommandInteractionOption::getValue)
+                    .map(ApplicationCommandInteractionOptionValue::asString)
+                    .orElseThrow();
+
+            return event.deferReply().then(subjectRepository.findByCodesContaining(ue)
+                    .flatMapMany(courseRepository::findBySubject)
                     .filter(course -> course.getPage() != null)
                     .sort(Comparator.comparing(Course::getEndTime).reversed())
                     .map(course -> String.format("- [%s](https://notion.so/alex6/%s) (%s)",
@@ -64,12 +61,11 @@ public class CourseCommands implements SlashCommand, AutocompleteListener {
                     .flatMap(s -> event.editReply().withContentOrNull(s))
             ).then();
         } else if (sub.equals("add")) {
-            String ue = reverseDiscordNormalization(
+            String ue =
                     subOption.getOption("ue")
                             .flatMap(ApplicationCommandInteractionOption::getValue)
                             .map(ApplicationCommandInteractionOptionValue::asString)
-                            .orElseThrow()
-            );
+                            .orElseThrow();
             String name = subOption.getOption("name")
                     .flatMap(ApplicationCommandInteractionOption::getValue)
                     .map(ApplicationCommandInteractionOptionValue::asString)
@@ -93,21 +89,26 @@ public class CourseCommands implements SlashCommand, AutocompleteListener {
                     .withContent(":x: start or copy_dates_from should be specified")
                     .withEphemeral(true);
 
-            return (eventToCopy == null ? Mono.just(new Course(
-                    start,
-                    end == null ? start.plusHours(2) : end,
-                    "N/A",
-                    DigestUtils.sha1Hex(String.valueOf(System.currentTimeMillis())).substring(0, 10),
-                    ue,
-                    name
-            )) : courseRepository.findById(eventToCopy).map(course -> new Course(
-                    course.getStartTime(),
-                    course.getEndTime(),
-                    course.getLocation(),
-                    DigestUtils.sha1Hex(String.valueOf(System.currentTimeMillis())).substring(0, 10),
-                    ue,
-                    name
-            ))).log().flatMap(courseRepository::save).then(event.reply().withContent("Ok!").withEphemeral(true));
+            return subjectRepository.findByCodesContaining(ue)
+                    .flatMap(subject -> {
+                        if (eventToCopy == null) return Mono.just(new Course(
+                                start,
+                                end == null ? start.plusHours(2) : end,
+                                "N/A",
+                                DigestUtils.sha1Hex(String.valueOf(System.currentTimeMillis())).substring(0, 10),
+                                subject,
+                                name
+                        ));
+                        return courseRepository.findById(eventToCopy).map(course -> new Course(
+                                course.getStartTime(),
+                                course.getEndTime(),
+                                course.getLocation(),
+                                DigestUtils.sha1Hex(String.valueOf(System.currentTimeMillis())).substring(0, 10),
+                                subject,
+                                name
+                        ));
+                    }).flatMap(courseRepository::save)
+                    .then(event.reply().withContent("Ok!").withEphemeral(true));
         }
         return Mono.empty();
     }
@@ -126,13 +127,8 @@ public class CourseCommands implements SlashCommand, AutocompleteListener {
                                 .name("ue")
                                 .description("UE")
                                 .required(true)
-                                .addAllChoices(Arrays.stream(Course.VALID_COURSE_NAMES)
-                                        .map(s -> ApplicationCommandOptionChoiceData.builder()
-                                                .name(s)
-                                                .value(DiscordUtils.sanitizeString(s))
-                                                .build()
-                                        ).toList()
-                                ).build()
+                                .autocomplete(true)
+                                .build()
                         ).addOption(ApplicationCommandOptionData.builder()
                                 .type(ApplicationCommandOption.Type.STRING.getValue())
                                 .name("name")
@@ -164,13 +160,8 @@ public class CourseCommands implements SlashCommand, AutocompleteListener {
                                 .name("ue")
                                 .description("UE filter")
                                 .type(ApplicationCommandOption.Type.STRING.getValue())
-                                .addAllChoices(Arrays.stream(Course.VALID_COURSE_NAMES)
-                                        .map(s -> ApplicationCommandOptionChoiceData.builder()
-                                                .name(s)
-                                                .value(DiscordUtils.sanitizeString(s))
-                                                .build()
-                                        ).toList()
-                                ).required(true)
+                                .required(true)
+                                .autocomplete(true)
                                 .build()
                         ).build()
                 ).build();
@@ -183,18 +174,31 @@ public class CourseCommands implements SlashCommand, AutocompleteListener {
 
     @Override
     public Mono<Void> handle(ChatInputAutoCompleteEvent event) {
-        if (event.getFocusedOption().getValue().map(ApplicationCommandInteractionOptionValue::asString).orElse("")
-                .isEmpty()) return event.respondWithSuggestions(Collections.emptyList());
-        return event.getFocusedOption().getValue().map(v -> courseRepository.findAll()
-                        .filter(course -> course.getName().toUpperCase().contains(v.asString().toUpperCase()))
-                        .map(course -> ApplicationCommandOptionChoiceData.builder()
-                                .name(TextUtils.limitSize(course.getName(), 16) + " // " + course.getStartTime()
-                                        .format(DateTimeFormatter.ofPattern("dd/MM")))
-                                .value(course.getId())
-                                .build()
-                        )).orElse(Flux.empty())
+        String v = event.getFocusedOption().getValue()
+                .map(ApplicationCommandInteractionOptionValue::asString)
+                .orElse("");
+        if (v.length() < 3) return event.respondWithSuggestions(Collections.emptyList());
+
+        String name = event.getFocusedOption().getName();
+        if (name.equals("ue")) return subjectRepository.findAllByNameStartingWith(v)
+                .map(subject -> ApplicationCommandOptionChoiceData.builder()
+                        .name(subject.getEmoji() + " - " + TextUtils.limitSize(subject.getName(), 20))
+                        .value(subject.getCodes().getFirst())
+                        .build())
                 .cast(ApplicationCommandOptionChoiceData.class)
                 .collectList()
                 .flatMap(event::respondWithSuggestions);
+        else if (name.equals("copy_dates_from")) return courseRepository.findAll()
+                .filter(course -> course.getName().toUpperCase().contains(v.toUpperCase()))
+                .map(course -> ApplicationCommandOptionChoiceData.builder()
+                        .name(TextUtils.limitSize(course.getName(), 16) + " // " + course.getStartTime()
+                                .format(DateTimeFormatter.ofPattern("dd/MM")))
+                        .value(course.getId())
+                        .build()
+                )
+                .cast(ApplicationCommandOptionChoiceData.class)
+                .collectList()
+                .flatMap(event::respondWithSuggestions);
+        else return Mono.empty();
     }
 }

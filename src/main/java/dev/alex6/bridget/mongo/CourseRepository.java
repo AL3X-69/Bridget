@@ -7,5 +7,5 @@ import reactor.core.publisher.Mono;
 
 @Repository
 public interface CourseRepository extends ReactiveMongoRepository<Course, String> {
-    Flux<Course> findByCourse(String course);
+    Flux<Course> findBySubject(Subject subject);
 }

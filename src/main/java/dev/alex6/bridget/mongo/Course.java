@@ -11,14 +11,13 @@ import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.annotation.Transient;
+import org.springframework.data.mongodb.core.mapping.DBRef;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.Arrays;
 import java.util.LinkedList;
 import java.util.List;
-import java.util.Optional;
 
 @Document(collection = "Courses")
 public class Course {
@@ -27,7 +26,8 @@ public class Course {
     private LocalDateTime startTime;
     private LocalDateTime endTime;
     private String location;
-    private String course;
+    @DBRef
+    private Subject subject;
     private String name;
     private String page;
     private boolean written;
@@ -35,20 +35,17 @@ public class Course {
     private List<Review> reviews;
 
     @Transient
-    public static final String[] VALID_COURSE_NAMES = {"AFGSU", "BMCP", "Cardiologie", "HGE", "SHS", "Pneumologie",
-            "Sémiologie Générale", "LCA", "Imagerie", "Urologie-Néphrologie", "Gynéco BDR", "Rhumatologie - Orthopédie",
-            "MNE", "Immunologie", "Autre"};
-    @Transient
     private final ObjectMapper mapper = JacksonUtils.createMapper();
 
     public Course() {}
 
-    public Course(LocalDateTime startTime, LocalDateTime endTime, String location, String id, String course, String name) {
+    public Course(LocalDateTime startTime, LocalDateTime endTime, String location, String id, Subject subject,
+                  String name) {
         this.startTime = startTime;
         this.endTime = endTime;
         this.location = location;
         this.id = id;
-        this.course = course;
+        this.subject = subject;
         this.name = name;
         this.written = false;
         this.reviews = new LinkedList<>();
@@ -86,12 +83,12 @@ public class Course {
         this.id = id;
     }
 
-    public String getCourse() {
-        return course;
+    public Subject getSubject() {
+        return subject;
     }
 
-    public void setCourse(String course) {
-        this.course = course;
+    public void setSubject(Subject subject) {
+        this.subject = subject;
     }
 
     public String getName() {
@@ -100,13 +97,6 @@ public class Course {
 
     public void setName(String name) {
         this.name = name;
-    }
-
-    private static String validateCourseName(@NotNull String s) {
-        Optional<String> valid = Arrays.stream(VALID_COURSE_NAMES)
-                .filter(c -> s.toUpperCase().startsWith(c.toUpperCase()))
-                .findFirst();
-        return valid.orElse("Autre");
     }
 
     public String getPage() {
@@ -213,15 +203,15 @@ public class Course {
         }
     }
 
-    @Contract("_ -> new")
-    public static @NotNull Course fromVEvent(@NotNull VEvent vEvent) {
+    @Contract("_, _ -> new")
+    public static @NotNull Course fromVEvent(@NotNull VEvent vEvent, Subject subject) {
         String name = vEvent.getSummary().orElseThrow().getValue();
         return new Course(
                 LocalDateTime.from(vEvent.getDateTimeStart().orElseThrow().getDate()),
                 LocalDateTime.from(vEvent.getDateTimeEnd().orElseThrow().getDate()),
                 vEvent.getLocation().map(Location::getValue).orElse(""),
                 DigestUtils.sha1Hex(vEvent.getUid().orElseThrow().getValue()).substring(0, 10),
-                validateCourseName(name),
+                subject,
                 name
         );
     }
@@ -234,7 +224,8 @@ public class Course {
         node.set("Date", mapper.createObjectNode().set("date", dateNode));
         node.set("Lieu", NotionJsonUtils.buildRichText(location));
         node.set("Id", NotionJsonUtils.buildRichText(id));
-        node.set("Cours", mapper.createObjectNode().set("select", mapper.createObjectNode().put("name", course)));
+        node.set("Cours", mapper.createObjectNode().set("select",
+                mapper.createObjectNode().put("name", subject.getName())));
         node.set("Nom", NotionJsonUtils.buildTextBlock(name, "title"));
         return node;
     }
