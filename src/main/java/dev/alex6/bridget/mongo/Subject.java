@@ -12,10 +12,10 @@ import java.util.List;
 public class Subject {
     @Id
     private String id;
-    private List<String> codes;
     private String name;
     private Color color;
     private String emoji;
+    private String page;
 
     public String getId() {
         return id;
@@ -23,14 +23,6 @@ public class Subject {
 
     public void setId(String id) {
         this.id = id;
-    }
-
-    public List<String> getCodes() {
-        return codes;
-    }
-
-    public void setCodes(List<String> codes) {
-        this.codes = codes;
     }
 
     public String getName() {
@@ -55,5 +47,13 @@ public class Subject {
 
     public void setEmoji(String emoji) {
         this.emoji = emoji;
+    }
+
+    public String getPage() {
+        return page;
+    }
+
+    public void setPage(String page) {
+        this.page = page;
     }
 }

@@ -54,13 +54,6 @@ public class PageButtons implements ButtonListener, ModalListener {
         return id.startsWith("page_");
     }
 
-    private @NotNull Parent getParent(Course course) {
-        Collator collator = Collator.getInstance();
-        collator.setStrength(Collator.PRIMARY);
-        return Parent.page(bridgetConfiguration.getNotion().getCourses().entrySet().stream().filter(e ->
-                collator.compare(e.getKey(), course.getCourse()) == 0).findFirst().orElseThrow().getValue());
-    }
-
     @Override
     public Mono<Void> handle(ButtonInteractionEvent event) {
         // TODO: state protection
@@ -72,7 +65,7 @@ public class PageButtons implements ButtonListener, ModalListener {
                     .withEphemeral(true)
                     .then(courseRepository.findById(id)).flatMap(course -> {
                         Page page = new Page();
-                        page.setParent(getParent(course));
+                        page.setParent(Parent.page(course.getSubject().getPage()));
                         PageProperty titleProperty = new PageProperty();
                         titleProperty.setTitle(RichText.createSimple(course.getName()));
                         page.setProperties(Collections.singletonMap("title", titleProperty));

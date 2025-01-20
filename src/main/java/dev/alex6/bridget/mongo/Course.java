@@ -203,15 +203,15 @@ public class Course {
         }
     }
 
-    @Contract("_, _ -> new")
-    public static @NotNull Course fromVEvent(@NotNull VEvent vEvent, Subject subject) {
+    @Contract("_ -> new")
+    public static @NotNull Course fromVEvent(@NotNull VEvent vEvent) {
         String name = vEvent.getSummary().orElseThrow().getValue();
         return new Course(
                 LocalDateTime.from(vEvent.getDateTimeStart().orElseThrow().getDate()),
                 LocalDateTime.from(vEvent.getDateTimeEnd().orElseThrow().getDate()),
                 vEvent.getLocation().map(Location::getValue).orElse(""),
                 DigestUtils.sha1Hex(vEvent.getUid().orElseThrow().getValue()).substring(0, 10),
-                subject,
+                null,
                 name
         );
     }

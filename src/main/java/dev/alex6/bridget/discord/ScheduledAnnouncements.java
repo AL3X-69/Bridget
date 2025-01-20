@@ -4,13 +4,14 @@ import dev.alex6.bridget.configuration.BridgetConfiguration;
 import dev.alex6.bridget.ade.ADEService;
 import dev.alex6.bridget.mongo.Course;
 import dev.alex6.bridget.mongo.CourseRepository;
+import dev.alex6.bridget.mongo.Subject;
+import dev.alex6.bridget.mongo.SubjectRepository;
 import dev.alex6.bridget.util.DiscordUtils;
 import discord4j.common.util.Snowflake;
 import discord4j.core.GatewayDiscordClient;
 import discord4j.core.event.domain.interaction.ButtonInteractionEvent;
 import discord4j.core.object.component.ActionRow;
 import discord4j.core.object.component.Button;
-import discord4j.core.object.component.TextInput;
 import discord4j.core.object.entity.Message;
 import discord4j.core.object.entity.channel.GuildMessageChannel;
 import discord4j.core.object.reaction.ReactionEmoji;
@@ -18,7 +19,6 @@ import discord4j.core.spec.EmbedCreateSpec;
 import discord4j.rest.util.Color;
 import net.fortuna.ical4j.model.component.CalendarComponent;
 import net.fortuna.ical4j.model.component.VEvent;
-import net.fortuna.ical4j.model.property.Summary;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -42,13 +42,16 @@ public class ScheduledAnnouncements implements ButtonListener {
     private final GatewayDiscordClient client;
     private final ADEService adeService;
     private final CourseRepository courseRepository;
+    private final SubjectRepository subjectRepository;
 
     public ScheduledAnnouncements(BridgetConfiguration configuration, GatewayDiscordClient client,
-                                  ADEService adeService, CourseRepository courseRepository) {
+                                  ADEService adeService, CourseRepository courseRepository,
+                                  SubjectRepository subjectRepository) {
         this.configuration = configuration;
         this.client = client;
         this.adeService = adeService;
         this.courseRepository = courseRepository;
+        this.subjectRepository = subjectRepository;
     }
 
     private @NotNull EmbedCreateSpec buildDailyPlanning(@NotNull List<Course> courses) {
@@ -57,7 +60,7 @@ public class ScheduledAnnouncements implements ButtonListener {
                 .toList();
         List<Course> lateCourses = courses.stream()
                 .filter(course -> course.getEndTime().isBefore(LocalDateTime.now()) && !course.isWritten()
-                        && !course.getCourse().equals("Autre") && !Objects.equals(course.getPage(), "NONE"))
+                        && course.getSubject() != null && !Objects.equals(course.getPage(), "NONE"))
                 .limit(10)
                 .toList();
 
@@ -116,24 +119,25 @@ public class ScheduledAnnouncements implements ButtonListener {
                 .toList();
         List<Course> lateCourses = courses.stream()
                 .filter(course -> course.getEndTime().isBefore(LocalDateTime.now()) && !course.isWritten()
-                        && !course.getCourse().equals("Autre") && !Objects.equals(course.getPage(), "NONE"))
+                        && !Objects.equals(course.getPage(), "NONE"))
                 .limit(10)
                 .toList();
 
         List<ActionRow> rows = new LinkedList<>();
         List<Button> todayCoursesButtons = new LinkedList<>();
         for (Course course : todayCourses) {
-            todayCoursesButtons.add(Button.primary("course_detail_" + course.getId(),
-                            ReactionEmoji.unicode(getEmoteForCourse(course.getCourse())), course.getName())
-                    .disabled(course.getCourse().equals("Autre")));
+            todayCoursesButtons.add(Button.primary((course.getSubject() == null ? "subject_set_" : "course_detail_")
+                                    + course.getId(), ReactionEmoji.unicode(course.getSubject().getEmoji()),
+                            course.getName())
+                    .disabled(Objects.equals(course.getPage(), "NONE")));
         }
 
         List<Button> lateCoursesButtons = new LinkedList<>();
         for (Course course : lateCourses) {
             if (todayCourses.stream().noneMatch(c -> c.getId().equals(course.getId())))
-                lateCoursesButtons.add(Button.secondary("course_detail_" + course.getId(),
-                        ReactionEmoji.unicode(getEmoteForCourse(course.getCourse())), course.getName()));
-
+                lateCoursesButtons.add(Button.primary((course.getSubject() == null ? "subject_set_" : "course_detail_")
+                                        + course.getId(), ReactionEmoji.unicode(course.getSubject().getEmoji()),
+                                course.getName()));
         }
 
         rows.add(ActionRow.of(
