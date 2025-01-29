@@ -1,4 +1,4 @@
-package dev.alex6.bridget.discord;
+package dev.alex6.bridget.discord.listeners;
 
 import dev.alex6.bridget.mongo.Course;
 import dev.alex6.bridget.mongo.CourseRepository;

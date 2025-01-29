@@ -1,4 +1,4 @@
-package dev.alex6.bridget.discord;
+package dev.alex6.bridget.discord.listeners;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import dev.alex6.bridget.configuration.BridgetConfiguration;

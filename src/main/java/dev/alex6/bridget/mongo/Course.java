@@ -9,6 +9,7 @@ import net.fortuna.ical4j.model.property.Location;
 import org.apache.commons.codec.digest.DigestUtils;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.annotation.Transient;
 import org.springframework.data.mongodb.core.mapping.DBRef;
@@ -190,6 +191,14 @@ public class Course {
             this.qcmEfficacity = qcmEfficacity;
         }
 
+        public boolean isDone() {
+            return done;
+        }
+
+        public void setDone(boolean done) {
+            this.done = done;
+        }
+
         public Review getNextReview() {
             if (number >= 5) return null;
             return new Review(
@@ -203,15 +212,14 @@ public class Course {
         }
     }
 
-    @Contract("_ -> new")
-    public static @NotNull Course fromVEvent(@NotNull VEvent vEvent) {
+    public static @NotNull Course fromVEvent(@NotNull VEvent vEvent, @Nullable Subject subject) {
         String name = vEvent.getSummary().orElseThrow().getValue();
         return new Course(
                 LocalDateTime.from(vEvent.getDateTimeStart().orElseThrow().getDate()),
                 LocalDateTime.from(vEvent.getDateTimeEnd().orElseThrow().getDate()),
                 vEvent.getLocation().map(Location::getValue).orElse(""),
                 DigestUtils.sha1Hex(vEvent.getUid().orElseThrow().getValue()).substring(0, 10),
-                null,
+                subject,
                 name
         );
     }

@@ -1,10 +1,8 @@
-package dev.alex6.bridget.discord;
+package dev.alex6.bridget.discord.listeners;
 
 import dev.alex6.bridget.mongo.Course;
 import dev.alex6.bridget.mongo.CourseRepository;
-import dev.alex6.bridget.mongo.Subject;
 import dev.alex6.bridget.mongo.SubjectRepository;
-import dev.alex6.bridget.util.DiscordUtils;
 import dev.alex6.bridget.util.TextUtils;
 import discord4j.core.event.domain.interaction.ChatInputAutoCompleteEvent;
 import discord4j.core.event.domain.interaction.ChatInputInteractionEvent;
@@ -15,17 +13,13 @@ import discord4j.discordjson.json.ApplicationCommandOptionChoiceData;
 import discord4j.discordjson.json.ApplicationCommandOptionData;
 import discord4j.discordjson.json.ApplicationCommandRequest;
 import org.apache.commons.codec.digest.DigestUtils;
-import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
-import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 import java.time.LocalDateTime;
-import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.stream.Collectors;
@@ -51,7 +45,7 @@ public class CourseCommands implements SlashCommand, AutocompleteListener {
                     .map(ApplicationCommandInteractionOptionValue::asString)
                     .orElseThrow();
 
-            return event.deferReply().then(subjectRepository.findByCodesContaining(ue)
+            return event.deferReply().then(subjectRepository.findById(ue)
                     .flatMapMany(courseRepository::findBySubject)
                     .filter(course -> course.getPage() != null)
                     .sort(Comparator.comparing(Course::getEndTime).reversed())
@@ -89,7 +83,7 @@ public class CourseCommands implements SlashCommand, AutocompleteListener {
                     .withContent(":x: start or copy_dates_from should be specified")
                     .withEphemeral(true);
 
-            return subjectRepository.findByCodesContaining(ue)
+            return subjectRepository.findById(ue)
                     .flatMap(subject -> {
                         if (eventToCopy == null) return Mono.just(new Course(
                                 start,
@@ -183,7 +177,7 @@ public class CourseCommands implements SlashCommand, AutocompleteListener {
         if (name.equals("ue")) return subjectRepository.findAllByNameStartingWith(v)
                 .map(subject -> ApplicationCommandOptionChoiceData.builder()
                         .name(subject.getEmoji() + " - " + TextUtils.limitSize(subject.getName(), 20))
-                        .value(subject.getCodes().getFirst())
+                        .value(subject.getId())
                         .build())
                 .cast(ApplicationCommandOptionChoiceData.class)
                 .collectList()

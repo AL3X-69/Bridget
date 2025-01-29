@@ -1,4 +1,4 @@
-package dev.alex6.bridget.discord;
+package dev.alex6.bridget.discord.listeners;
 
 import dev.alex6.bridget.configuration.BridgetConfiguration;
 import dev.alex6.bridget.ade.ADEService;
@@ -126,7 +126,7 @@ public class ScheduledAnnouncements implements ButtonListener {
         List<ActionRow> rows = new LinkedList<>();
         List<Button> todayCoursesButtons = new LinkedList<>();
         for (Course course : todayCourses) {
-            todayCoursesButtons.add(Button.primary((course.getSubject() == null ? "subject_set_" : "course_detail_")
+            todayCoursesButtons.add(Button.primary((course.getSubject() == null ? "subject_query_" : "course_detail_")
                                     + course.getId(), ReactionEmoji.unicode(course.getSubject().getEmoji()),
                             course.getName())
                     .disabled(Objects.equals(course.getPage(), "NONE")));
@@ -135,9 +135,11 @@ public class ScheduledAnnouncements implements ButtonListener {
         List<Button> lateCoursesButtons = new LinkedList<>();
         for (Course course : lateCourses) {
             if (todayCourses.stream().noneMatch(c -> c.getId().equals(course.getId())))
-                lateCoursesButtons.add(Button.primary((course.getSubject() == null ? "subject_set_" : "course_detail_")
-                                        + course.getId(), ReactionEmoji.unicode(course.getSubject().getEmoji()),
-                                course.getName()));
+                lateCoursesButtons.add(Button.primary(
+                        (course.getSubject() == null ? "subject_query_" : "course_detail_") + course.getId(),
+                        ReactionEmoji.unicode(course.getSubject() == null ? "❓" : course.getSubject().getEmoji()),
+                        course.getName()
+                ));
         }
 
         rows.add(ActionRow.of(
@@ -151,18 +153,27 @@ public class ScheduledAnnouncements implements ButtonListener {
     }
 
     private @NotNull Flux<Course> synchronizeCourses() {
-        return adeService.getCalendar().flatMapIterable(calendar -> {
-            List<VEvent> events = new LinkedList<>();
-            for (CalendarComponent component : calendar.getComponents()) {
-                if (component instanceof VEvent event) events.add(event);
-            }
-            return events;
-        }).filter(vEvent -> vEvent.getDateTimeStart().map(start ->
-                LocalDate.from(start.getDate()).isBefore(LocalDate.of(2024, 12, 20))).orElse(true)
-        ).flatMap(e -> {
-            Course course = Course.fromVEvent(e);
-            return courseRepository.findById(course.getId()).switchIfEmpty(courseRepository.save(course));
-        });
+        return subjectRepository.findAll().collectList().flatMapMany(subjects ->
+                adeService.getCalendar().flatMapIterable(calendar -> {
+                    List<VEvent> events = new LinkedList<>();
+                    for (CalendarComponent component : calendar.getComponents()) {
+                        if (component instanceof VEvent event) events.add(event);
+                    }
+                    return events;
+                }).filter(vEvent -> vEvent.getDateTimeStart().map(start ->
+                        LocalDate.from(start.getDate()).isBefore(LocalDate.of(2024, 12, 20))).orElse(true)
+                ).flatMap(e -> {
+                    Subject subject = null;
+                    for (Subject s : subjects) {
+                        if (s.isMatchingWithTitle(e.getName())) {
+                            subject = s;
+                            break;
+                        }
+                    }
+                    Course course = Course.fromVEvent(e, subject);
+                    return courseRepository.findById(course.getId()).switchIfEmpty(courseRepository.save(course));
+                })
+        );
     }
 
     public Mono<Message> sendDailyPlanning() {
