@@ -1,0 +1,41 @@
+@use "../palette" as p;
+
+.planning {
+  .row {
+    display: flex;
+    flex-direction: row;
+    width: 100%;
+    height: 50px;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 5px;
+
+    .divider {
+      flex-grow: 1;
+      height: 3px;
+      border-radius: 2px;
+      background-color: rgba(p.$dim-gray, 0.75);
+    }
+  }
+}
+
+@keyframes pulse {
+  0% {
+    color: p.$white;
+  }
+
+  50% {
+    color: p.$fire-engine-red
+  }
+
+  100% {
+    opacity: p.$white;
+  }
+}
+
+div.today {
+  background-color: p.$fire-engine-red;
+  border-radius: 5px;
+  padding: 2px 5px;
+  animation: 2s ease-in-out infinite pulse;
+}

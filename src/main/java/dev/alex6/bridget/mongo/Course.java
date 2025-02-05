@@ -146,17 +146,17 @@ public class Course {
         private int number;
         private boolean qcm;
         private boolean rereading;
-        private int qcmEfficacity;
+        private int qcmEfficiency;
         private boolean done;
 
         public Review() {}
 
-        public Review(LocalDate date, int number, boolean qcm, boolean rereading, int qcmEfficacity, boolean done) {
+        public Review(LocalDate date, int number, boolean qcm, boolean rereading, int qcmEfficiency, boolean done) {
             this.date = date;
             this.number = number;
             this.qcm = qcm;
             this.rereading = rereading;
-            this.qcmEfficacity = qcmEfficacity;
+            this.qcmEfficiency = qcmEfficiency;
             this.done = done;
         }
 
@@ -192,12 +192,12 @@ public class Course {
             this.rereading = rereading;
         }
 
-        public int getQcmEfficacity() {
-            return qcmEfficacity;
+        public int getQcmEfficiency() {
+            return qcmEfficiency;
         }
 
-        public void setQcmEfficacity(int qcmEfficacity) {
-            this.qcmEfficacity = qcmEfficacity;
+        public void setQcmEfficiency(int qcmEfficiency) {
+            this.qcmEfficiency = qcmEfficiency;
         }
 
         public Review getNextReview() {
