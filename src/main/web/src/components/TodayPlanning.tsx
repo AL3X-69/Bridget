@@ -1,6 +1,7 @@
 import {FC, useEffect, useState} from "react";
 import "./TodayPlanning.scss";
 import {Course, useCourses} from "../CoursesProvider.tsx";
+import {List, ListItem, ListItemText, ListSubheader} from "@mui/material";
 
 const DAYS = ["Sun.", "Mon.", "Tue.", "Wed.", "Thu.", "Fri.", "Sat."];
 
@@ -9,7 +10,8 @@ const floorDate = (d: Date) => {
     return d;
 };
 const formatNumber = (n: number): string => n.toString().padStart(2, "0");
-const formatDate = (d: Date) => `${formatNumber(d.getDate())}/${formatNumber(d.getMonth() + 1)};`;
+const formatDate = (d: Date) =>
+    `${DAYS[d.getDay()]} ${formatNumber(d.getDate())}/${formatNumber(d.getMonth() + 1)};`;
 const sameDay = (d1: Date, d2: Date): boolean => d1.getFullYear() === d2.getFullYear()
     && d1.getMonth() === d2.getMonth() && d1.getDate() === d2.getDate();
 
@@ -22,9 +24,11 @@ const TodayPlanning: FC = () => {
     useEffect(() => {
         const nowFirstHour = floorDate(new Date());
         const r: Record<number, Course[]> = {};
-        courses.courses.filter(c => c.endTime > nowFirstHour.getTime()).forEach(c => {
-            const d = floorDate(new Date(c.startTime)).getTime();
+        courses.courses.filter(c => Date.parse(c.end_time) > nowFirstHour.getTime())
+            .forEach(c => {
+            const d = floorDate(new Date(c.start_time)).getTime();
             if (r[d] == undefined) r[d] = [];
+            console.log(d);
             r[d].push(c);
         });
 
@@ -33,22 +37,31 @@ const TodayPlanning: FC = () => {
 
     return (
         <div className="planning">
-            {
-                Object.entries(data).map(([day, cs]) => (
-                    <>
-                        <div className="row header">
-                            {sameDay(now, new Date(day)) && <div className={"today"}>TODAY</div>}
-                            <div className={"date"}>
-                                {`${DAYS[new Date(day).getDay()]} ${formatDate(new Date(day))}`}
-                            </div>
-                            <div className={"divider"}></div>
-                        </div>
-                        <div className="row list">
-
-                        </div>
-                    </>
-                ))
-            }
+            <List
+                sx={{
+                    width: '100%',
+                    maxWidth: 360,
+                    bgcolor: 'background.paper',
+                    position: 'relative',
+                    overflow: 'auto',
+                    maxHeight: 300,
+                    '& ul': { padding: 0 },
+                }}
+                subheader={<li />}
+            >
+                {Object.keys(data).map((day) => (
+                    <li key={`section-${day}`}>
+                        <ul>
+                            <ListSubheader>{formatDate(new Date(day))}</ListSubheader>
+                            {data[parseInt(day)].map((item) => (
+                                <ListItem key={`item-${day}-${item.id}`}>
+                                    <ListItemText primary={`Item ${item}`} />
+                                </ListItem>
+                            ))}
+                        </ul>
+                    </li>
+                ))}
+            </List>
 
         </div>
     );

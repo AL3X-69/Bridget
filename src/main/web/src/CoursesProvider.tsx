@@ -2,14 +2,14 @@ import {createContext, FC, ReactNode, useContext, useEffect, useState} from "rea
 
 export interface Course {
     id: string;
-    startTime: number;
-    endTime: number;
+    start_time: string;
+    end_time: string;
     location: string;
     subject: Subject | null;
     name: string;
     page: string;
     written: boolean;
-    writtenOn: number;
+    written_on: string;
     reviews: Review[]
 }
 
@@ -27,7 +27,7 @@ export interface Review {
     number: number;
     qcm: boolean;
     rereading: boolean;
-    qcmEfficiency: number;
+    qcm_efficiency: number;
     done: boolean;
 }
 
