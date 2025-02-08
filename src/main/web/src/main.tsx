@@ -4,6 +4,7 @@ import './index.scss';
 import {createBrowserRouter, RouterProvider} from "react-router";
 import Home from "./routes/Home.tsx";
 import CoursesProvider from "./CoursesProvider.tsx";
+import {createTheme, ThemeProvider} from "@mui/material";
 
 const router = createBrowserRouter([
     {
@@ -12,10 +13,18 @@ const router = createBrowserRouter([
     }
 ]);
 
+const darkTheme = createTheme({
+    palette: {
+        mode: 'dark',
+    },
+});
+
 createRoot(document.getElementById('root')!).render(
     <StrictMode>
-        <CoursesProvider>
-            <RouterProvider router={router}/>
-        </CoursesProvider>
+        <ThemeProvider theme={darkTheme}>
+            <CoursesProvider>
+                <RouterProvider router={router}/>
+            </CoursesProvider>
+        </ThemeProvider>
     </StrictMode>,
 );

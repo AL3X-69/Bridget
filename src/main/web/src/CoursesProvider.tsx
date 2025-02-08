@@ -18,6 +18,7 @@ export interface Subject {
     name: string;
     color: string;
     emoji: string;
+    icon: string;
     keywords: string[];
     page: string;
 }
@@ -46,7 +47,7 @@ const CoursesProvider: FC<{children: ReactNode}> = ({children}) => {
 
     const fetchData = () => fetch("/api/courses")
         .then(res => res.json())
-        .then(data => setCourses(data));
+        .then((data: Course[]) => setCourses(data.sort((a, b) => Date.parse(a.start_time) - Date.parse(b.start_time))));
 
     useEffect(() => {
         fetchData().then();
