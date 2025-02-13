@@ -1,6 +1,5 @@
 package dev.alex6.bridget.mongo;
 
-import dev.alex6.bridget.notion.entities.Color;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.annotation.Transient;
@@ -13,18 +12,20 @@ public class Subject {
     @Id
     private String id;
     private String name;
-    private Color color;
+    private String color;
     private String emoji;
+    private String icon;
     private String page;
     private List<String> keywords;
 
     public Subject() {}
 
-    public Subject(String id, String name, Color color, String emoji, String page, List<String> keywords) {
+    public Subject(String id, String name, String color, String emoji, String icon, String page, List<String> keywords) {
         this.id = id;
         this.name = name;
         this.color = color;
         this.emoji = emoji;
+        this.icon = icon;
         this.page = page;
         this.keywords = keywords;
     }
@@ -45,11 +46,11 @@ public class Subject {
         this.name = name;
     }
 
-    public Color getColor() {
+    public String getColor() {
         return color;
     }
 
-    public void setColor(Color color) {
+    public void setColor(String color) {
         this.color = color;
     }
 
@@ -59,6 +60,14 @@ public class Subject {
 
     public void setEmoji(String emoji) {
         this.emoji = emoji;
+    }
+
+    public String getIcon() {
+        return icon;
+    }
+
+    public void setIcon(String icon) {
+        this.icon = icon;
     }
 
     public String getPage() {
@@ -80,6 +89,7 @@ public class Subject {
     @Transient
     public boolean isMatchingWithTitle(String title) {
         for (String keyword : keywords) {
+            if (keyword.isEmpty()) continue;
             if (StringUtils.containsIgnoreCase(title, keyword)) return true;
         }
         return false;

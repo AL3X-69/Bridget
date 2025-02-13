@@ -1,18 +1,10 @@
 package dev.alex6.bridget.mongo;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
-import dev.alex6.bridget.util.JacksonUtils;
-import dev.alex6.bridget.util.NotionJsonUtils;
 import net.fortuna.ical4j.model.component.VEvent;
 import net.fortuna.ical4j.model.property.Location;
 import org.apache.commons.codec.digest.DigestUtils;
-import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 import org.springframework.data.annotation.Id;
-import org.springframework.data.annotation.Transient;
-import org.springframework.data.mongodb.core.mapping.DBRef;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import java.time.LocalDate;
@@ -27,26 +19,22 @@ public class Course {
     private LocalDateTime startTime;
     private LocalDateTime endTime;
     private String location;
-    @DBRef
-    private Subject subject;
+    private String subjectId;
     private String name;
     private String page;
     private boolean written;
     private LocalDateTime writtenOn;
     private List<Review> reviews;
 
-    @Transient
-    private final ObjectMapper mapper = JacksonUtils.createMapper();
-
     public Course() {}
 
-    public Course(LocalDateTime startTime, LocalDateTime endTime, String location, String id, Subject subject,
+    public Course(LocalDateTime startTime, LocalDateTime endTime, String location, String id, String subjectId,
                   String name) {
         this.startTime = startTime;
         this.endTime = endTime;
         this.location = location;
         this.id = id;
-        this.subject = subject;
+        this.subjectId = subjectId;
         this.name = name;
         this.written = false;
         this.reviews = new LinkedList<>();
@@ -84,12 +72,12 @@ public class Course {
         this.id = id;
     }
 
-    public Subject getSubject() {
-        return subject;
+    public String getSubjectId() {
+        return subjectId;
     }
 
-    public void setSubject(Subject subject) {
-        this.subject = subject;
+    public void setSubjectId(String subjectId) {
+        this.subjectId = subjectId;
     }
 
     public String getName() {
@@ -212,29 +200,15 @@ public class Course {
         }
     }
 
-    public static @NotNull Course fromVEvent(@NotNull VEvent vEvent, @Nullable Subject subject) {
+    public static @NotNull Course fromVEvent(@NotNull VEvent vEvent) {
         String name = vEvent.getSummary().orElseThrow().getValue();
         return new Course(
                 LocalDateTime.from(vEvent.getDateTimeStart().orElseThrow().getDate()),
                 LocalDateTime.from(vEvent.getDateTimeEnd().orElseThrow().getDate()),
                 vEvent.getLocation().map(Location::getValue).orElse(""),
                 DigestUtils.sha1Hex(vEvent.getUid().orElseThrow().getValue()).substring(0, 10),
-                subject,
+                null,
                 name
         );
-    }
-
-    public ObjectNode toPropertiesJson() {
-        ObjectNode node = mapper.createObjectNode();
-        ObjectNode dateNode = mapper.createObjectNode();
-        dateNode.put("start", startTime.toString());
-        dateNode.put("end", endTime.toString());
-        node.set("Date", mapper.createObjectNode().set("date", dateNode));
-        node.set("Lieu", NotionJsonUtils.buildRichText(location));
-        node.set("Id", NotionJsonUtils.buildRichText(id));
-        node.set("Cours", mapper.createObjectNode().set("select",
-                mapper.createObjectNode().put("name", subject.getName())));
-        node.set("Nom", NotionJsonUtils.buildTextBlock(name, "title"));
-        return node;
     }
 }

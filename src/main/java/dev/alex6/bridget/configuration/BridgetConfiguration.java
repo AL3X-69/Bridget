@@ -4,6 +4,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.NestedConfigurationProperty;
 import org.springframework.context.annotation.Configuration;
 
+import java.time.LocalDate;
 import java.util.Map;
 
 @ConfigurationProperties("bridget")
@@ -11,6 +12,7 @@ import java.util.Map;
 public class BridgetConfiguration {
     private String adeUrl;
     private Map<String, String> emotes;
+    private LocalDate sessionStart;
     @NestedConfigurationProperty
     private DiscordConfiguration discord;
     @NestedConfigurationProperty
@@ -22,6 +24,14 @@ public class BridgetConfiguration {
 
     public void setAdeUrl(String adeUrl) {
         this.adeUrl = adeUrl;
+    }
+
+    public LocalDate getSessionStart() {
+        return sessionStart;
+    }
+
+    public void setSessionStart(LocalDate sessionStart) {
+        this.sessionStart = sessionStart;
     }
 
     public DiscordConfiguration getDiscord() {
