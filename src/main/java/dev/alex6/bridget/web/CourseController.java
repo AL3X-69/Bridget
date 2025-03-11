@@ -5,8 +5,14 @@ import dev.alex6.bridget.mongo.Course;
 import dev.alex6.bridget.mongo.CourseImpl;
 import dev.alex6.bridget.mongo.CourseRepository;
 import dev.alex6.bridget.mongo.CourseService;
+import dev.alex6.bridget.notion.NotionPageRequests;
+import dev.alex6.bridget.notion.entities.Page;
+import dev.alex6.bridget.notion.entities.PageProperty;
+import dev.alex6.bridget.notion.entities.Parent;
+import dev.alex6.bridget.notion.entities.blocks.RichText;
 import net.fortuna.ical4j.model.component.CalendarComponent;
 import net.fortuna.ical4j.model.component.VEvent;
+import org.apache.commons.codec.digest.DigestUtils;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -14,11 +20,16 @@ import org.springframework.data.mongodb.core.ReactiveMongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.data.mongodb.core.query.Update;
+import org.springframework.http.HttpStatus;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.reactive.function.client.WebClient;
+import org.springframework.web.server.ResponseStatusException;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
+import java.time.LocalDateTime;
+import java.util.Collections;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
@@ -32,12 +43,18 @@ public class CourseController {
     private static final Logger logger = LoggerFactory.getLogger(CourseController.class);
     private final ReactiveMongoTemplate reactiveMongoTemplate;
     private final CourseService courseService;
+    private final NotionPageRequests pageRequests;
 
-    public CourseController(CourseRepository courseRepository, ADEService adeService, ReactiveMongoTemplate reactiveMongoTemplate, CourseService courseService) {
+    public CourseController(CourseRepository courseRepository,
+                            ADEService adeService,
+                            ReactiveMongoTemplate reactiveMongoTemplate,
+                            CourseService courseService,
+                            WebClient notionWebClient) {
         this.courseRepository = courseRepository;
         this.adeService = adeService;
         this.reactiveMongoTemplate = reactiveMongoTemplate;
         this.courseService = courseService;
+        this.pageRequests = new NotionPageRequests(notionWebClient);
     }
 
     @GetMapping
@@ -46,11 +63,83 @@ public class CourseController {
     }
 
     @PatchMapping("/{id}")
-    public Mono<CourseImpl> updateCourse(@PathVariable String id, @RequestBody Map<String, Object> updates) {
+    public Mono<CourseImpl> updateCourse(@PathVariable("id") String id, @RequestBody Map<String, Object> updates) {
+        logger.info("{}", updates);
         Query query = new Query(Criteria.where("id").is(id));
         Update update = new Update();
         updates.forEach(update::set);
         return reactiveMongoTemplate.findAndModify(query, update, Course.class).flatMap(courseService::toCourseImpl);
+    }
+
+    @PostMapping("/{id}/link")
+    public Mono<CourseImpl> linkCourse(@PathVariable("id") String id, @RequestParam String page) {
+        if (page == null)
+            return Mono.error(new ResponseStatusException(HttpStatus.BAD_REQUEST, "Missing page parameter"));
+        return courseRepository.findById(id).flatMap(c -> {
+            c.setPage(page);
+            return courseRepository.save(c);
+        }).flatMap(courseService::toCourseImpl);
+    }
+
+    @PostMapping("/{id}/close")
+    public Mono<CourseImpl> closeCourse(@PathVariable("id") String id) {
+        return courseRepository.findById(id).flatMap(course -> pageRequests.getPage(course.getPage())
+                        .map(page -> {
+                            course.setWritten(true);
+                            course.setWrittenOn(LocalDateTime.now());
+                            course.setName(
+                                    page.getParent().getType() == Parent.ParentType.PAGE_ID ?
+                                            page.getProperties().get("title").getTitle().getFirst().getPlainText()
+                                            : page.getProperties().get("Nom").getTitle().getFirst().getPlainText()
+                            );
+                            return course;
+                        })).flatMap(courseRepository::save)
+                .flatMap(courseService::toCourseImpl);
+    }
+
+    @PostMapping("/{id}/split")
+    public Flux<CourseImpl> splitCourse(@PathVariable("id") String id, @RequestBody Map<String, Object> body) {
+        return courseService.getById(id).flatMapMany(course -> {
+            List<Course> newCourses = new LinkedList<>();
+            int n = (int) body.get("n");
+            for (int i = 1; i < n; i++)
+                newCourses.add(new Course(
+                        course.getStartTime(),
+                        course.getEndTime(),
+                        course.getLocation(),
+                        DigestUtils.sha1Hex(String.valueOf(System.currentTimeMillis())).substring(0, 10),
+                        course.getSubject().getId(),
+                        course.getName()
+                ));
+            return Flux.concat(
+                    Flux.just(course),
+                    courseRepository.saveAll(newCourses).flatMap(courseService::toCourseImpl)
+            );
+        });
+    }
+
+    @PostMapping("/{id}/create")
+    public Mono<CourseImpl> createCourse(@PathVariable("id") String id) {
+        return courseRepository.findById(id)
+                .flatMap(courseService::toCourseImpl)
+                .flatMap(course -> {
+                    Page page = new Page();
+                    page.setParent(Parent.page(course.getSubject().getPage()));
+                    PageProperty titleProperty = new PageProperty();
+                    titleProperty.setTitle(RichText.createSimple(course.getName()));
+                    page.setProperties(Collections.singletonMap("title", titleProperty));
+                    return pageRequests.createPage(page).flatMap(createdPage -> {
+                        String pageId = createdPage.getId().replaceAll("-", "");
+                        course.setPage(pageId);
+                        return reactiveMongoTemplate.updateFirst(
+                                new Query(Criteria.where("id").is(id)),
+                                new Update().set("page", pageId),
+                                Course.class
+                        );
+                    }).then(Mono.just(course));
+                });
+
+
     }
 
     @Scheduled(cron = "0 */5 * * * *")

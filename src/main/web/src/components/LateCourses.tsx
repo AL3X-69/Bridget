@@ -18,7 +18,7 @@ const LateCourses: FC = () => {
               className={"side-panel"}
               component="nav">
             <List component="div" disablePadding>
-                {data.map(c => (<CourseListItem showDate course={c}/>))}
+                {data.map(c => (<CourseListItem key={c.id} showDate course={c}/>))}
             </List>
         </List>
     );

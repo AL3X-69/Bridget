@@ -42,7 +42,7 @@ const TodayPlanning: FC = () => {
                         </ListItem>
                         <List component="div" disablePadding>
                             {data[parseInt(day)].map(c => (
-                                <CourseListItem course={c}/>
+                                <CourseListItem key={c.id} course={c}/>
                             ))}
                         </List>
                     </Fragment>
