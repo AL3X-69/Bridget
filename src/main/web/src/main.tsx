@@ -6,11 +6,16 @@ import Home from "./routes/Home.tsx";
 import DataProvider from "./providers/DataProvider.tsx";
 import {createTheme, ThemeProvider} from "@mui/material";
 import DialogProvider from "./providers/DialogProvider.tsx";
+import Courses from "./routes/Courses.tsx";
 
 const router = createBrowserRouter([
     {
         path: "/",
         element: <Home/>
+    },
+    {
+        path: "/courses",
+        element: <Courses/>
     }
 ]);
 

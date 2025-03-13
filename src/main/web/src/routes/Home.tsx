@@ -9,20 +9,21 @@ import {Pie} from "react-chartjs-2";
 import {isBefore} from "date-fns";
 import LateCourses from "../components/LateCourses.tsx";
 import {isDone} from "../utils/courses.ts";
+import {hexToRgba} from "../utils/style.ts";
 
 Chart.register(ArcElement, Tooltip, Legend);
 
 const sortCoursesBySubject = (courses: Course[]) => {
     const r: Record<string, Course[]> = {};
     r[DEFAULT_SUBJECT.name] = [];
-    for (let course of courses) {
+    for (const course of courses) {
         if (course.subject != null) {
             if (r[course.subject.name] == undefined) r[course.subject.name] = [];
             r[course.subject.name].push(course);
         } else r[DEFAULT_SUBJECT.name].push(course);
     }
     return r;
-}
+};
 
 const buildData = (courses: Course[], type: "normal" | "awaiting_writing"): ChartData<"pie"> => {
     const sortedCourses = sortCoursesBySubject(courses);
@@ -34,16 +35,28 @@ const buildData = (courses: Course[], type: "normal" | "awaiting_writing"): Char
                 backgroundColor: ["rgba(75, 192, 192, 0.2)", "rgba(255, 99, 132, 0.2)"],
                 borderColor: ["rgba(75, 192, 192, 1)", "rgba(255, 99, 132, 1)"],
             }]
-        }
+        };
     } else {
         return {
             labels: Object.keys(sortedCourses),
             datasets: [{
-                data: Object.values(sortedCourses).map(v => v.length)
+                data: Object.values(sortedCourses).map(v => v.length),
+                backgroundColor: Object.keys(sortedCourses).map(s => {
+                    const firstCourse = sortedCourses[s][0];
+                    if (!firstCourse) return;
+                    if (!firstCourse.subject) return "rgba(128, 128, 128, 0.2)";
+                    return hexToRgba(firstCourse.subject.color, 0.2);
+                }),
+                borderColor: Object.keys(sortedCourses).map(s => {
+                    const firstCourse = sortedCourses[s][0];
+                    if (!firstCourse) return;
+                    if (!firstCourse.subject) return "rgb(128, 128, 128)";
+                    return firstCourse.subject.color;
+                })
             }]
-        }
+        };
     }
-}
+};
 
 const Home: FC = () => {
     const data = useData();
@@ -51,7 +64,7 @@ const Home: FC = () => {
     return (
         <main id="home">
             <TodayPlanning/>
-            <Stack className={"center-panel"} direction={"column"}>
+            <Stack className={"center-panel"} direction={"column"} alignItems={"center"} justifyItems={"flex-start"} height={"100%"}>
                 <Stack direction="row" alignItems={"center"} gap={"5px"} width={"100%"}>
                     <Typography>Quick Actions :</Typography>
                     <ButtonGroup variant="contained">
@@ -61,8 +74,9 @@ const Home: FC = () => {
                     </ButtonGroup>
                 </Stack>
                 <CourseTable/>
-                <Stack direction={"row"}>
+                <Stack direction={"row"} sx={{maxHeight: "500px"}}>
                     <Pie data={buildData(data.courses.filter(v => isBefore(v.end_time, Date.now())), "awaiting_writing")}/>
+                    <Pie data={buildData(data.courses.filter(v => isBefore(v.end_time, Date.now())), "normal")}/>
                 </Stack>
             </Stack>
             <LateCourses/>
