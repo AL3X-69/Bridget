@@ -60,11 +60,14 @@ const buildData = (courses: Course[], type: "normal" | "awaiting_writing"): Char
 
 const Home: FC = () => {
     const data = useData();
+    const beforeData = data.courses.filter(v => isBefore(v.end_time, Date.now()));
+    const filteredData = beforeData.filter(v => v.page !== "NONE");
 
     return (
         <main id="home">
             <TodayPlanning/>
-            <Stack className={"center-panel"} direction={"column"} alignItems={"center"} justifyItems={"flex-start"} height={"100%"}>
+            <Stack className={"center-panel"} direction={"column"} alignItems={"center"} justifyItems={"flex-start"}
+                   height={"100%"}>
                 <Stack direction="row" alignItems={"center"} gap={"5px"} width={"100%"}>
                     <Typography>Quick Actions :</Typography>
                     <ButtonGroup variant="contained">
@@ -75,9 +78,27 @@ const Home: FC = () => {
                 </Stack>
                 <CourseTable/>
                 <Stack direction={"row"} sx={{maxHeight: "500px"}}>
-                    <Pie data={buildData(data.courses.filter(v => isBefore(v.end_time, Date.now())), "awaiting_writing")}/>
-                    <Pie data={buildData(data.courses.filter(v => isBefore(v.end_time, Date.now())), "normal")}/>
+                    <Pie data={buildData(filteredData, "awaiting_writing")}/>
+                    <Pie data={buildData(filteredData, "normal")}/>
                 </Stack>
+                <Typography>
+                    Total : {filteredData.length} ({beforeData.length}) &rArr;
+                    Done
+                    : {filteredData.filter(isDone).length} ({Math.round(filteredData.filter(isDone).length / filteredData.length * 100)}%)
+                    Waiting
+                    : {filteredData.filter(c => !isDone(c)).length} ({Math.round(filteredData.filter(c => !isDone(c)).length / filteredData.length * 100)}%)
+                </Typography>
+                <Typography>
+                    Total : {filteredData.length} ({beforeData.length}) &rArr;
+                    {
+                        Object.entries(sortCoursesBySubject(filteredData)).filter(([_, c]) => c.length > 0)
+                            .map(([s, c]) => {
+                                return (<>
+                                    {s} : {c.length} ({Math.round(c.length / filteredData.length * 100)}%) 
+                                </>);
+                            })
+                    }
+                </Typography>
             </Stack>
             <LateCourses/>
         </main>

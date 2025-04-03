@@ -33,6 +33,7 @@ import java.util.Collections;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 
 @RestController
 @RequestMapping("/api/courses")
@@ -68,7 +69,25 @@ public class CourseController {
         Query query = new Query(Criteria.where("id").is(id));
         Update update = new Update();
         updates.forEach(update::set);
-        return reactiveMongoTemplate.findAndModify(query, update, Course.class).flatMap(courseService::toCourseImpl);
+        Function<CourseImpl, Mono<CourseImpl>> next = Mono::just;
+        if (updates.containsKey("name")) {
+            PageProperty titleProperty = new PageProperty();
+            titleProperty.setTitle(RichText.createSimple((String) updates.get("name")));
+            next = course -> {
+                if (course.getPage() != null) return pageRequests
+                        .updatePageProperties(course.getPage(), Collections.singletonMap("title", titleProperty))
+                        .then(Mono.just(course));
+                return Mono.just(course);
+            };
+        }
+        return reactiveMongoTemplate.findAndModify(query, update, Course.class)
+                .flatMap(courseService::toCourseImpl)
+                .flatMap(next);
+    }
+
+    @DeleteMapping("/{id}")
+    public Mono<Void> deleteCourse(@PathVariable("id") String id) {
+        return courseRepository.deleteById(id);
     }
 
     @PostMapping("/{id}/link")
