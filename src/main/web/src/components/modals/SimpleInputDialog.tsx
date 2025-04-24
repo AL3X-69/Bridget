@@ -19,7 +19,7 @@ const SimpleInputDialog: FC<SimpleInputDialogProps> = (props) => {
     return (
         <Dialog open={props.open} onClose={props.handleClose}>
             <DialogTitle>
-                Select a subject
+                {props.query}
             </DialogTitle>
             <DialogContent>
                 {props.description && <DialogContentText>{props.description}</DialogContentText>}
@@ -40,10 +40,10 @@ const SimpleInputDialog: FC<SimpleInputDialogProps> = (props) => {
                 <Button onClick={() => {
                     working = true;
                     props.processResult(value);
-                }} disabled={working}>Create new</Button>
+                }} disabled={working}>Send</Button>
             </DialogActions>
         </Dialog>
     );
-}
+};
 
 export default SimpleInputDialog;

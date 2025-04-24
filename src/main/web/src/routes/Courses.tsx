@@ -1,4 +1,4 @@
-import {FC, useState} from "react";
+import {FC, MouseEvent, useState} from "react";
 import {Course, Subject, useData} from "../providers/DataProvider.tsx";
 import {DataGrid, GridColDef, GridRenderCellParams} from "@mui/x-data-grid";
 import {format, isBefore, parseJSON} from "date-fns";
@@ -9,13 +9,14 @@ import {
     FormControl,
     FormControlLabel,
     FormHelperText,
-    MenuItem,
+    MenuItem, PopoverPosition,
     Select,
     Stack
 } from "@mui/material";
 import {Icon} from "@iconify/react";
 import {getTextColor} from "../utils/style.ts";
 import "./Courses.scss";
+import CourseMenu from "../components/CourseMenu.tsx";
 
 const HEADERS: GridColDef[] = [
     {
@@ -102,6 +103,29 @@ const Courses: FC = () => {
         showFutureClasses: false,
         showDisabled: false
     });
+    const [selectedRow, setSelectedRow] = useState<Course | null>(null);
+    const [anchor, setAnchor] = useState<PopoverPosition>();
+
+    const handleContextMenu = (event: MouseEvent) => {
+        event.preventDefault();
+        for (const course of data.courses) {
+            if (course.id === event.currentTarget.getAttribute("data-id")) {
+                setSelectedRow(course);
+                break;
+            }
+        }
+        if (selectedRow == null) return;
+        setAnchor({
+            left: event.clientX - 2,
+            top: event.clientY - 4
+        });
+
+    };
+
+    const handleClose = () => {
+        setAnchor(undefined);
+        setSelectedRow(null);
+    };
 
     return (
         <>
@@ -140,6 +164,11 @@ const Courses: FC = () => {
             </Stack>
             <DataGrid columns={HEADERS}
                       initialState={{sorting: {sortModel: [{field: "start_time", sort: "asc"}]}}}
+                      slotProps={{
+                          row: {
+                              onContextMenu: handleContextMenu
+                          }
+                      }}
                       rows={
                           data.courses.filter(
                               v => filterState.subjectFilter == "" ? true
@@ -150,6 +179,7 @@ const Courses: FC = () => {
                               v => filterState.showDisabled || v.page !== "NONE"
                           )
                       }/>
+            <CourseMenu open={anchor !== undefined} anchor={anchor} course={selectedRow} handleClose={handleClose}/>
         </>
     );
 };

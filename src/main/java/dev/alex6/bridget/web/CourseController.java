@@ -121,12 +121,12 @@ public class CourseController {
         return courseService.getById(id).flatMapMany(course -> {
             List<Course> newCourses = new LinkedList<>();
             int n = (int) body.get("n");
-            for (int i = 1; i < n; i++)
+            for (int i = 0; i < n - 1; i++)
                 newCourses.add(new Course(
                         course.getStartTime(),
                         course.getEndTime(),
                         course.getLocation(),
-                        DigestUtils.sha1Hex(String.valueOf(System.currentTimeMillis())).substring(0, 10),
+                        DigestUtils.sha1Hex(String.valueOf(System.currentTimeMillis() + i)).substring(0, 10),
                         course.getSubject().getId(),
                         course.getName()
                 ));
