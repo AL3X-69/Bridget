@@ -86,7 +86,7 @@ const Home: FC = () => {
     const data = useData();
     const beforeData = data.courses.filter(v => isBefore(v.end_time, Date.now()));
     const filteredData = beforeData.filter(v => v.page !== "NONE");
-    const ratio = filteredData.filter(isWaiting).length / differenceInDays(Date.parse("2025-05-08"), Date.now());
+    const ratio = filteredData.filter(isWaiting).length / differenceInDays(Date.parse("2025-10-28"), Date.now());
     const doneToday = data.courses.filter(c => isSameDay(c.written_on, new Date()));
 
 

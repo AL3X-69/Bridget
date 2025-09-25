@@ -13,6 +13,7 @@ public class BridgetConfiguration {
     private String adeUrl;
     private Map<String, String> emotes;
     private LocalDate sessionStart;
+    private LocalDate examDate;
     @NestedConfigurationProperty
     private DiscordConfiguration discord;
     @NestedConfigurationProperty
@@ -32,6 +33,14 @@ public class BridgetConfiguration {
 
     public void setSessionStart(LocalDate sessionStart) {
         this.sessionStart = sessionStart;
+    }
+
+    public LocalDate getExamDate() {
+        return examDate;
+    }
+
+    public void setExamDate(LocalDate examDate) {
+        this.examDate = examDate;
     }
 
     public DiscordConfiguration getDiscord() {
