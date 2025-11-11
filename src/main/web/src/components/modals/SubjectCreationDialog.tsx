@@ -1,6 +1,6 @@
 import {FC, useState} from "react";
 import {Button, Dialog, DialogActions, DialogContent, DialogTitle, TextField} from "@mui/material";
-import {Subject} from "../../DataProvider.tsx";
+import type {Subject} from "../../types/data.ts";
 
 interface SubjectModalProps {
     open: boolean,

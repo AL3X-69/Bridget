@@ -1,8 +1,9 @@
 import {FC, useState} from "react";
-import {Course, useData} from "../providers/DataProvider.tsx";
+import {useData} from "../providers/DataProvider.tsx";
 import SubjectDialog from "./modals/SubjectDialog.tsx";
 import {useDialog} from "../providers/DialogProvider.tsx";
 import {Menu, MenuItem, PopoverPosition} from "@mui/material";
+import type {Course} from "../types/data.ts";
 
 interface CourseMenuProps {
     anchorEl?: HTMLElement,

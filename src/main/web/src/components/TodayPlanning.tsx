@@ -1,9 +1,10 @@
 import {FC, useEffect, useState, Fragment} from "react";
 import "./TodayPlanning.scss";
-import {Course, useData} from "../providers/DataProvider.tsx";
+import {useData} from "../providers/DataProvider.tsx";
 import {List, ListItem, ListItemText} from "@mui/material";
 import {format, parseJSON} from "date-fns";
 import CourseListItem from "./CourseListItem.tsx";
+import type {Course} from "../types/data.ts";
 
 const floorDate = (d: Date) => {
     d.setHours(0, 0, 0, 0);

@@ -8,9 +8,10 @@ import {
     ListItemIcon,
     ListItemText
 } from "@mui/material";
-import {Subject, useData} from "../../providers/DataProvider.tsx";
+import {useData} from "../../providers/DataProvider.tsx";
 import {Icon} from "@iconify/react";
 import SubjectCreationDialog from "./SubjectCreationDialog.tsx";
+import type {Subject} from "../../types/data.ts";
 
 interface SubjectModalProps {
     open: boolean,

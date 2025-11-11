@@ -13,12 +13,14 @@ import {
 } from "@mui/material";
 import CourseTable from "../components/CourseTable.tsx";
 import {ArcElement, Chart, ChartData, Legend, Tooltip} from "chart.js";
-import {Course, DEFAULT_SUBJECT, useData} from "../providers/DataProvider.tsx";
+import {useData} from "../providers/DataProvider.tsx";
 import {Pie} from "react-chartjs-2";
-import {differenceInDays, isBefore, isSameDay} from "date-fns";
+import {addDays, differenceInDays, isBefore, isSameDay, startOfToday, startOfTomorrow} from "date-fns";
 import LateCourses from "../components/LateCourses.tsx";
 import {isDone, isWaiting} from "../utils/courses.ts";
 import {hexToRgba} from "../utils/style.ts";
+import type {Course} from "../types/data.ts";
+import {DEFAULT_SUBJECT} from "../types/data.ts";
 
 Chart.register(ArcElement, Tooltip, Legend);
 
@@ -69,11 +71,11 @@ const buildData = (courses: Course[], type: "normal" | "awaiting_writing"): Char
 
 const getDaysRatio = (courses: Course[], days: number): number[] => {
     const r = [];
-    let total = 0;
+    let toDoCourses = courses.filter(c => isWaiting(c) && isBefore(c.end_time, startOfToday())).length;
 
     for (let i = 0; i < days; i++) {
-        const ratio = Math.ceil((courses.length - total) / (days - i));
-        total += ratio;
+        const ratio = Math.ceil(toDoCourses / (days - i));
+        toDoCourses += courses.filter(c => isSameDay(c.end_time, addDays(Date.now(), i))).length - ratio;
         r.push(ratio);
     }
 
@@ -84,16 +86,16 @@ const getDoneRatio = (courses: Course[]) => courses.filter(isDone).length / cour
 
 const Home: FC = () => {
     const data = useData();
-    const beforeData = data.courses.filter(v => isBefore(v.end_time, Date.now()));
-    const filteredData = beforeData.filter(v => v.page !== "NONE");
-    const ratio = filteredData.filter(isWaiting).length / differenceInDays(Date.parse("2025-10-28"), Date.now());
+    const filteredData = data.courses.filter(v => v.page !== "NONE");
+    const beforeData = filteredData.filter(v => isBefore(v.end_time, Date.now()));
     const doneToday = data.courses.filter(c => isSameDay(c.written_on, new Date()));
-
+    const ratios = getDaysRatio(filteredData.filter(isWaiting), differenceInDays(Date.parse("2025-12-16"), Date.now()));
+    const ratio = ratios[0];
 
     return (
         <main id="home">
             <TodayPlanning/>
-            <Stack className={"center-panel"} direction={"column"} alignItems={"center"} justifyItems={"flex-start"}
+            <Stack className={"center-panel"} direction="column" alignItems={"center"} justifyItems={"flex-start"}
                    height={"100%"}>
                 {/*<Stack direction="row" alignItems={"center"} gap={"5px"} width={"100%"}>
                     <Typography>Quick Actions :</Typography>
@@ -104,9 +106,9 @@ const Home: FC = () => {
                     </ButtonGroup>
                 </Stack>*/}
                 <CourseTable/>
-                <Stack direction={"row"} sx={{maxHeight: "450px"}}>
-                    <Pie data={buildData(filteredData, "awaiting_writing")}/>
-                    <Pie data={buildData(filteredData, "normal")}/>
+                <Stack direction="row" sx={{maxHeight: "450px"}}>
+                    <Pie data={buildData(beforeData, "awaiting_writing")}/>
+                    <Pie data={buildData(beforeData, "normal")}/>
                 </Stack>
                 <Typography mt={2}>
                     Total : {filteredData.length} ({beforeData.length}) &rArr;
@@ -116,28 +118,29 @@ const Home: FC = () => {
                     : {filteredData.filter(isWaiting).length} ({Math.round(filteredData.filter(isWaiting).length / filteredData.length * 100)}%)
                 </Typography>
                 <Typography sx={{color: doneToday.length >= ratio ? "green" : "red"}} mb={2}>
-                    Ratio actuel : {Math.ceil(ratio)} ({Math.round(ratio * 100) / 100}) cours/j &rArr; Aujourd'hui
-                    : {doneToday.length}
+                    Ratio actuel : {ratio} cours/j &rArr; Aujourd'hui
+                    : {doneToday.length} ({doneToday / ratio * 100}%)
                 </Typography>
-                <Table component={Paper} sx={{overflowX: "auto", marginBottom: 2}}>
-                    <TableHead>
-                        <TableRow>
-                            {
-                                getDaysRatio(filteredData.filter(isWaiting), differenceInDays(Date.parse("2025-05-08"), Date.now()))
-                                    .map((_, i) => (<TableCell>J+{i}</TableCell>))
-                            }
-                        </TableRow>
-                    </TableHead>
-                    <TableBody>
-                        <TableRow>
-                            {
-                                getDaysRatio(filteredData.filter(isWaiting), differenceInDays(Date.parse("2025-05-08"), Date.now()))
-                                    .map(r => (<TableCell>{r}</TableCell>))
-                            }
-                        </TableRow>
-                    </TableBody>
-                </Table>
-                <TableContainer component={Paper} sx={{mb: 2}}>
+                <TableContainer component={Paper}
+                                sx={{overflowX: "auto", mb: 2, maxWidth: "900px", overflowY: "visible"}}>
+                    <Table>
+                        <TableHead>
+                            <TableRow>
+                                {
+                                    ratios.map((_, i) => (<TableCell>J+{i}</TableCell>))
+                                }
+                            </TableRow>
+                        </TableHead>
+                        <TableBody>
+                            <TableRow>
+                                {
+                                    ratios.map(r => (<TableCell>{r}</TableCell>))
+                                }
+                            </TableRow>
+                        </TableBody>
+                    </Table>
+                </TableContainer>
+                {/*<TableContainer component={Paper} sx={{mb: 2}}>
                     <Table>
                         <TableHead>
                             <TableRow>
@@ -172,7 +175,7 @@ const Home: FC = () => {
                             <TableCell>N/A</TableCell>
                         </TableFooter>
                     </Table>
-                </TableContainer>
+                </TableContainer>*/}
             </Stack>
             <LateCourses/>
         </main>

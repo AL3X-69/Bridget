@@ -1,5 +1,5 @@
 import {FC, MouseEvent, useState} from "react";
-import {Course, Subject, useData} from "../providers/DataProvider.tsx";
+import {useData} from "../providers/DataProvider.tsx";
 import {DataGrid, GridColDef, GridRenderCellParams} from "@mui/x-data-grid";
 import {format, isBefore, parseJSON} from "date-fns";
 import {
@@ -17,6 +17,7 @@ import {Icon} from "@iconify/react";
 import {getTextColor} from "../utils/style.ts";
 import "./Courses.scss";
 import CourseMenu from "../components/CourseMenu.tsx";
+import type {Course} from "../types/data.ts";
 
 const HEADERS: GridColDef[] = [
     {

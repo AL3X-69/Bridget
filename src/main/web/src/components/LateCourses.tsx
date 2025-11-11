@@ -1,10 +1,11 @@
 import {FC, useEffect, useState} from "react";
 import "./TodayPlanning.scss";
-import {Course, useData} from "../providers/DataProvider.tsx";
+import {useData} from "../providers/DataProvider.tsx";
 import {List} from "@mui/material";
 import CourseListItem from "./CourseListItem.tsx";
 import {isLate} from "../utils/courses.ts";
 import {parseJSON} from "date-fns";
+import type {Course} from "../types/data.ts";
 
 const LateCourses: FC = () => {
     const [data, setData] = useState<Course[]>([]);
