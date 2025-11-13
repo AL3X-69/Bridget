@@ -6,8 +6,7 @@ import {
     Stack,
     Table, TableBody,
     TableCell,
-    TableContainer, TableFooter,
-    TableHead,
+    TableContainer, TableHead,
     TableRow,
     Typography
 } from "@mui/material";
@@ -15,7 +14,7 @@ import CourseTable from "../components/CourseTable.tsx";
 import {ArcElement, Chart, ChartData, Legend, Tooltip} from "chart.js";
 import {useData} from "../providers/DataProvider.tsx";
 import {Pie} from "react-chartjs-2";
-import {addDays, differenceInDays, isBefore, isSameDay, startOfToday, startOfTomorrow} from "date-fns";
+import {addDays, differenceInDays, isBefore, isSameDay, startOfToday} from "date-fns";
 import LateCourses from "../components/LateCourses.tsx";
 import {isDone, isWaiting} from "../utils/courses.ts";
 import {hexToRgba} from "../utils/style.ts";
@@ -82,14 +81,12 @@ const getDaysRatio = (courses: Course[], days: number): number[] => {
     return r;
 };
 
-const getDoneRatio = (courses: Course[]) => courses.filter(isDone).length / courses.length;
-
 const Home: FC = () => {
     const data = useData();
     const filteredData = data.courses.filter(v => v.page !== "NONE");
     const beforeData = filteredData.filter(v => isBefore(v.end_time, Date.now()));
     const doneToday = data.courses.filter(c => isSameDay(c.written_on, new Date()));
-    const ratios = getDaysRatio(filteredData.filter(isWaiting), differenceInDays(Date.parse("2025-12-16"), Date.now()));
+    const ratios = getDaysRatio(filteredData, differenceInDays(Date.parse("2025-12-16"), Date.now()));
     const ratio = ratios[0];
 
     return (
@@ -119,7 +116,7 @@ const Home: FC = () => {
                 </Typography>
                 <Typography sx={{color: doneToday.length >= ratio ? "green" : "red"}} mb={2}>
                     Ratio actuel : {ratio} cours/j &rArr; Aujourd'hui
-                    : {doneToday.length} ({doneToday / ratio * 100}%)
+                    : {doneToday.length} ({Math.round(doneToday.length / ratio * 100)}%)
                 </Typography>
                 <TableContainer component={Paper}
                                 sx={{overflowX: "auto", mb: 2, maxWidth: "900px", overflowY: "visible"}}>
