@@ -1,6 +1,7 @@
 package dev.alex6.bridget.web;
 
 import dev.alex6.bridget.ade.ADEService;
+import dev.alex6.bridget.configuration.BridgetConfiguration;
 import dev.alex6.bridget.mongo.Course;
 import dev.alex6.bridget.mongo.CourseImpl;
 import dev.alex6.bridget.mongo.CourseRepository;
@@ -45,17 +46,19 @@ public class CourseController {
     private final ReactiveMongoTemplate reactiveMongoTemplate;
     private final CourseService courseService;
     private final NotionPageRequests pageRequests;
+    private final BridgetConfiguration configuration;
 
     public CourseController(CourseRepository courseRepository,
                             ADEService adeService,
                             ReactiveMongoTemplate reactiveMongoTemplate,
                             CourseService courseService,
-                            WebClient notionWebClient) {
+                            WebClient notionWebClient, BridgetConfiguration configuration) {
         this.courseRepository = courseRepository;
         this.adeService = adeService;
         this.reactiveMongoTemplate = reactiveMongoTemplate;
         this.courseService = courseService;
         this.pageRequests = new NotionPageRequests(notionWebClient);
+        this.configuration = configuration;
     }
 
     @GetMapping
@@ -148,7 +151,7 @@ public class CourseController {
                     titleProperty.setTitle(RichText.createSimple(course.getName()));
                     page.setProperties(Collections.singletonMap("title", titleProperty));
                     return pageRequests.createPage(page).flatMap(createdPage -> {
-                        String pageId = createdPage.getId().replaceAll("-", "");
+                        String pageId = createdPage.getId().replace("-", "");
                         course.setPage(pageId);
                         return reactiveMongoTemplate.updateFirst(
                                 new Query(Criteria.where("id").is(id)),
@@ -163,6 +166,8 @@ public class CourseController {
 
     @Scheduled(cron = "0 */5 * * * *")
     public void calendarSync() {
+        if (!configuration.isAdeEnabled()) return;
+
         synchronizeCourses()
                 .doOnComplete(() -> logger.info("Synchronized calendar"))
                 .doOnError(throwable -> logger.error("Error while synchronizing calendar", throwable))

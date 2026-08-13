@@ -5,8 +5,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import dev.alex6.bridget.util.JacksonUtils;
 import dev.alex6.bridget.util.NotionJsonUtils;
+import net.fortuna.ical4j.model.ConstraintViolationException;
 import net.fortuna.ical4j.model.component.VEvent;
-import net.fortuna.ical4j.model.property.Location;
 import org.apache.commons.codec.digest.DigestUtils;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -130,12 +130,20 @@ public class CourseImpl {
     }
 
     public static @NotNull CourseImpl fromVEvent(@NotNull VEvent vEvent, @Nullable Subject subject) {
-        String name = vEvent.getSummary().orElseThrow().getValue();
+        String name = vEvent.getSummary().getValue();
+
+        String location;
+        try {
+            location = vEvent.getLocation().getValue();
+        } catch (NullPointerException | ConstraintViolationException e) {
+            location = "";
+        }
+
         return new CourseImpl(
                 DigestUtils.sha1Hex(vEvent.getUid().orElseThrow().getValue()).substring(0, 10),
-                LocalDateTime.from(vEvent.getDateTimeStart().orElseThrow().getDate()),
-                LocalDateTime.from(vEvent.getDateTimeEnd().orElseThrow().getDate()),
-                vEvent.getLocation().map(Location::getValue).orElse(""),
+                LocalDateTime.from(vEvent.getDateTimeStart().getDate()),
+                LocalDateTime.from(vEvent.getDateTimeEnd().getDate()),
+                location,
                 subject,
                 name,
                 null,

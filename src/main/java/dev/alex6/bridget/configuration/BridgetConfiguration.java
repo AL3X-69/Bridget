@@ -10,7 +10,11 @@ import java.util.Map;
 @ConfigurationProperties("bridget")
 @Configuration
 public class BridgetConfiguration {
+    private boolean adeEnabled = true;
     private String adeUrl;
+    private String username;
+    private String password;
+    private String secretKey;
     private Map<String, String> emotes;
     private LocalDate sessionStart;
     private LocalDate examDate;
@@ -19,8 +23,40 @@ public class BridgetConfiguration {
     @NestedConfigurationProperty
     private NotionConfiguration notion;
 
+    public boolean isAdeEnabled() {
+        return adeEnabled;
+    }
+
+    public void setAdeEnabled(boolean adeEnabled) {
+        this.adeEnabled = adeEnabled;
+    }
+
     public String getAdeUrl() {
         return adeUrl;
+    }
+
+    public String getPassword() {
+        return password;
+    }
+
+    public void setPassword(String password) {
+        this.password = password;
+    }
+
+    public String getUsername() {
+        return username;
+    }
+
+    public void setUsername(String username) {
+        this.username = username;
+    }
+
+    public String getSecretKey() {
+        return secretKey;
+    }
+
+    public void setSecretKey(String secretKey) {
+        this.secretKey = secretKey;
     }
 
     public void setAdeUrl(String adeUrl) {

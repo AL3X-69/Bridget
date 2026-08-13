@@ -1,0 +1,66 @@
+package dev.alex6.bridget.mongo;
+
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.Document;
+
+import java.util.List;
+
+@Document(collection = "Items")
+public class Item {
+    @Id
+    private String id;
+    private int number;
+    private String title;
+    private List<String> linkedCourses;
+    private String mainCollege;
+    private List<String> linkedColleges;
+
+
+    public String getId() {
+        return id;
+    }
+
+    public void setId(String id) {
+        this.id = id;
+    }
+
+    public int getNumber() {
+        return number;
+    }
+
+    public void setNumber(int number) {
+        this.number = number;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public void setTitle(String title) {
+        this.title = title;
+    }
+
+    public List<String> getLinkedCourses() {
+        return linkedCourses;
+    }
+
+    public void setLinkedCourses(List<String> linkedCourses) {
+        this.linkedCourses = linkedCourses;
+    }
+
+    public String getMainCollege() {
+        return mainCollege;
+    }
+
+    public void setMainCollege(String mainCollege) {
+        this.mainCollege = mainCollege;
+    }
+
+    public List<String> getLinkedColleges() {
+        return linkedColleges;
+    }
+
+    public void setLinkedColleges(List<String> linkedColleges) {
+        this.linkedColleges = linkedColleges;
+    }
+}

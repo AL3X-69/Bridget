@@ -1,7 +1,7 @@
 package dev.alex6.bridget.mongo;
 
+import net.fortuna.ical4j.model.ConstraintViolationException;
 import net.fortuna.ical4j.model.component.VEvent;
-import net.fortuna.ical4j.model.property.Location;
 import org.apache.commons.codec.digest.DigestUtils;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.data.annotation.Id;
@@ -201,11 +201,19 @@ public class Course {
     }
 
     public static @NotNull Course fromVEvent(@NotNull VEvent vEvent) {
-        String name = vEvent.getSummary().orElseThrow().getValue();
+        String name = vEvent.getSummary().getValue();
+
+        String location;
+        try {
+            location = vEvent.getLocation().getValue();
+        } catch (NullPointerException | ConstraintViolationException e) {
+            location = "";
+        }
+
         return new Course(
-                LocalDateTime.from(vEvent.getDateTimeStart().orElseThrow().getDate()),
-                LocalDateTime.from(vEvent.getDateTimeEnd().orElseThrow().getDate()),
-                vEvent.getLocation().map(Location::getValue).orElse(""),
+                LocalDateTime.from(vEvent.getDateTimeStart().getDate()),
+                LocalDateTime.from(vEvent.getDateTimeEnd().getDate()),
+                location,
                 DigestUtils.sha1Hex(vEvent.getUid().orElseThrow().getValue()).substring(0, 10),
                 null,
                 name

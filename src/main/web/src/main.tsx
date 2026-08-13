@@ -1,21 +1,43 @@
 import {StrictMode} from 'react';
 import {createRoot} from 'react-dom/client';
 import './index.scss';
-import {createBrowserRouter, RouterProvider} from "react-router";
 import Home from "./routes/Home.tsx";
-import DataProvider from "./providers/DataProvider.tsx";
 import {createTheme, ThemeProvider} from "@mui/material";
 import DialogProvider from "./providers/DialogProvider.tsx";
 import Courses from "./routes/Courses.tsx";
+import Login from "./routes/Login.tsx";
+import { createBrowserRouter, redirect, RouterProvider } from "react-router";
+import {checkAuth, requireAuth} from "./auth/auth.ts";
+import DataOutlet from "./components/DataOutlet.tsx";
+
+
 
 const router = createBrowserRouter([
     {
         path: "/",
-        element: <Home/>
+        element: <DataOutlet/>,
+        loader: requireAuth,
+        children: [
+            {
+                index: true,
+                element: <Home/>,
+            },
+            {
+                path: "/courses",
+                element: <Courses/>
+            }
+        ],
     },
     {
-        path: "/courses",
-        element: <Courses/>
+        path: "/login",
+        loader: async () => {
+            const loggedIn = await checkAuth();
+            if (loggedIn) {
+                throw redirect("/");
+            }
+            return null;
+        },
+        element: <Login/>
     }
 ]);
 
@@ -25,13 +47,12 @@ const darkTheme = createTheme({
     },
 });
 
+
 createRoot(document.getElementById('root')!).render(
     <StrictMode>
         <ThemeProvider theme={darkTheme}>
             <DialogProvider>
-                <DataProvider>
-                    <RouterProvider router={router}/>
-                </DataProvider>
+                <RouterProvider router={router}/>
             </DialogProvider>
         </ThemeProvider>
     </StrictMode>,
