@@ -24,7 +24,6 @@ public class ServerHttpBearerAuthenticationConverter implements ServerAuthentica
     @Override
     public @NonNull Mono<Authentication> convert(@NonNull ServerWebExchange exchange) {
         return Mono.justOrEmpty(exchange.getRequest().getHeaders().get(HttpHeaders.AUTHORIZATION))
-                .log()
                 .flatMapMany(Flux::fromIterable)
                 .map(s -> s.substring(7))
                 .next()

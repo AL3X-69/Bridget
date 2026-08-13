@@ -10,8 +10,6 @@ import { createBrowserRouter, redirect, RouterProvider } from "react-router";
 import {checkAuth, requireAuth} from "./auth/auth.ts";
 import DataOutlet from "./components/DataOutlet.tsx";
 
-
-
 const router = createBrowserRouter([
     {
         path: "/",

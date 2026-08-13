@@ -38,7 +38,6 @@ public class JwtService {
     }
 
     public Mono<Jws<Claims>> validateToken(String token) {
-        log.debug("Validating token {}", token);
         try {
             Jws<Claims> jws = Jwts.parser()
                     .verifyWith(secretKey)

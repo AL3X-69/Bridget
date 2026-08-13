@@ -1,5 +1,5 @@
 bridget:
-  ade-url: https://edt.univ-lyon1.fr/jsp/custom/modules/plannings/anonymous_cal.jsp?resources=56323,91016&projectId=1&calType=ical&firstDate=2025-08-18&lastDate=2026-08-01
+  ade-url: https://edt.univ-lyon1.fr/jsp/custom/modules/plannings/anonymous_cal.jsp?resources=54606&projectId=1&calType=ical&firstDate=2026-08-23&lastDate=2027-08-01
   ade-enabled: false
   notion:
     api-key: secret_j0CpjXm5shiLp21TYhXjc0OncIiTlR80yqiD9c9XNk8

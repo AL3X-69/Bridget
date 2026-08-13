@@ -8,7 +8,6 @@ import CourseMenu from "./CourseMenu.tsx";
 const CourseListItem: FC<{ course: Course, showDate?: boolean }> = ({course, showDate}) => {
     const [anchorEl, setAnchorEl] = useState<undefined | HTMLElement>(undefined);
 
-
     let name = `${format(parseJSON(course.start_time), "kk:mm")} → ${format(parseJSON(course.end_time), "kk:mm")}: ${course.name}`;
     if (showDate) name = format(parseJSON(course.start_time), "dd/MM") + ": " + name;
 

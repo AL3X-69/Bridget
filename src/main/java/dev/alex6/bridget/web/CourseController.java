@@ -30,10 +30,7 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 import java.time.LocalDateTime;
-import java.util.Collections;
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.function.Function;
 
 @RestController
@@ -164,7 +161,24 @@ public class CourseController {
 
     }
 
-    @Scheduled(cron = "0 */5 * * * *")
+    @GetMapping("/direct")
+    public Flux<SimpleCourse> getDirect() {
+        return adeService.getCalendar().flatMapIterable(calendar -> {
+                    List<VEvent> events = new LinkedList<>();
+                    for (CalendarComponent component : calendar.getComponents()) {
+                        if (component instanceof VEvent event) events.add(event);
+                    }
+                    return events;
+                }).map(vEvent -> new SimpleCourse(
+                        vEvent.getSummary().getValue(),
+                        vEvent.getLocation().getValue(),
+                        LocalDateTime.from(vEvent.getDateTimeStart().getDate()),
+                        LocalDateTime.from(vEvent.getDateTimeEnd().getDate())
+                )).filter(c -> c.end.isAfter(LocalDateTime.now()))
+                .sort(Comparator.comparing(SimpleCourse::start));
+    }
+
+    @Scheduled(cron = "0 */5 * * * *") // TODO: rework course system for items linking
     public void calendarSync() {
         if (!configuration.isAdeEnabled()) return;
 
@@ -185,5 +199,8 @@ public class CourseController {
             Course course = Course.fromVEvent(e);
             return courseRepository.findById(course.getId()).switchIfEmpty(courseRepository.save(course));
         });
+    }
+
+    public record SimpleCourse(String name, String location, LocalDateTime start, LocalDateTime end) {
     }
 }

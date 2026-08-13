@@ -1,20 +1,13 @@
-main#home {
+main {
   width: 100%;
-  height: 100vh;
-  overflow: hidden;
-  display: flex;
-  flex-direction: row;
-  gap: 10px;
-  align-items: center;
-  justify-content: center;
-}
-
-.center-panel {
-  flex-grow: 1;
-}
-
-.side-panel {
-  width: 400px;
   height: 100%;
-  overflow-y: auto;
+  overflow: hidden;
+  //display: flex;
+  //flex-direction: row;
+  //align-items: center;
+  //justify-content: center;
+}
+
+.MuiGrid-root .MuiPaper-root {
+  padding: 10px;
 }
