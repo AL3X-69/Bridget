@@ -17,7 +17,7 @@ import {Icon} from "@iconify/react";
 import {getTextColor} from "../utils/style.ts";
 import "./Courses.scss";
 import CourseMenu from "../components/CourseMenu.tsx";
-import type {Course} from "../types/data.ts";
+import type {Course, Subject} from "../types/data.ts";
 
 const HEADERS: GridColDef[] = [
     {

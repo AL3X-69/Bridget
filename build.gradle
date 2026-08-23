@@ -15,7 +15,7 @@ java {
     }
 }
 
-def profile = project.hasProperty("profile") ? project.property("profile") : "dev"
+def profile = project.findProperty("profile") ?: "dev"
 
 project.ext {
     activeProfile = profile
@@ -33,20 +33,22 @@ def frontDir = "${projectDir}/src/main/web"
 
 tasks.named("processResources") {
     //dependsOn tasks.named("buildFrontend")
-    filter ReplaceTokens, tokens: [
-            activeProfile: project.activeProfile
-    ]
-    from("${frontDir}/dist") {
-        into "web"
+    filesMatching("application.properties") {
+        filter ReplaceTokens, tokens: [
+                activeProfile: project.activeProfile
+        ]
     }
+//    from("${frontDir}/dist") {
+//        into "web"
+//    }
 }
 
 
-if (profile == "release") {
-    tasks.named("bootJar") {
-        dependsOn tasks.named("processResources")
-    }
-}
+//if (profile == "release") {
+//    tasks.named("bootJar") {
+//        dependsOn tasks.named("processResources")
+//    }
+//}
 
 configurations {
     compileOnly {

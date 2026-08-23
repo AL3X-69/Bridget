@@ -53,7 +53,10 @@ public class ItemsController {
         CsvSchema schema = CsvSchema.emptySchema().withHeader();
         List<Mono<Void>> monos = new ArrayList<>();
 
-        try (MappingIterator<CsvItem> items = mapper.readerFor(CsvItem.class).with(schema).readValues(res.getFile())) {
+        try (MappingIterator<CsvItem> items = mapper
+                .readerFor(CsvItem.class)
+                .with(schema)
+                .readValues(res.getInputStream())) {
             while (items.hasNext()) {
                 CsvItem item = items.next();
                 monos.add(reactiveMongoTemplate.upsert(

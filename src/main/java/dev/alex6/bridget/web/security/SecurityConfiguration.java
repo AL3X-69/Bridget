@@ -41,8 +41,8 @@ public class SecurityConfiguration {
                 .exceptionHandling(spec -> spec
                         .authenticationEntryPoint(new HttpStatusServerEntryPoint(HttpStatus.UNAUTHORIZED))
                 ).authorizeExchange(spec -> spec
-                        .pathMatchers("/auth/**").permitAll()
-                        .anyExchange().authenticated()
+                        .pathMatchers("/api/**").authenticated()
+                        .anyExchange().permitAll()
                 ).addFilterBefore(bearerAuthenticationFilter, SecurityWebFiltersOrder.AUTHENTICATION)
                 .build();
     }

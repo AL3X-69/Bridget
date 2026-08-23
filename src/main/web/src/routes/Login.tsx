@@ -21,7 +21,7 @@ const Login = () => {
     };
 
     return ((
-        <Stack direction={"column"} height={"100%"} justifyContent={"center"} className={"login-form"}>
+        <Stack direction={"column"} sx={{height: "100%"}} className={"login-form"}>
             {
                 status === 2 && (
                     <Alert variant="filled" severity="error">
