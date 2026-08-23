@@ -162,8 +162,13 @@ public class CourseController {
     }
 
     @GetMapping("/direct")
-    public Flux<SimpleCourse> getDirect() {
-        return adeService.getCalendar().flatMapIterable(calendar -> {
+    public Flux<SimpleCourse> getDirect(@RequestParam(defaultValue = "") String s,
+                                        @RequestParam(defaultValue = "") String e,
+                                        @RequestParam(defaultValue = "0") int l) {
+        LocalDateTime start = s.isEmpty() ? LocalDateTime.now() : LocalDateTime.parse(s);
+        LocalDateTime end = e.isEmpty() ? LocalDateTime.of(2027, 8, 1, 0, 0) : LocalDateTime.parse(e);
+
+        Flux<SimpleCourse> r = adeService.getCalendar().flatMapIterable(calendar -> {
                     List<VEvent> events = new LinkedList<>();
                     for (CalendarComponent component : calendar.getComponents()) {
                         if (component instanceof VEvent event) events.add(event);
@@ -174,8 +179,10 @@ public class CourseController {
                         vEvent.getLocation().getValue(),
                         LocalDateTime.from(vEvent.getDateTimeStart().getDate()),
                         LocalDateTime.from(vEvent.getDateTimeEnd().getDate())
-                )).filter(c -> c.end.isAfter(LocalDateTime.now()))
+                )).filter(c -> c.end.isAfter(start) && c.start.isBefore(end))
                 .sort(Comparator.comparing(SimpleCourse::start));
+        if (l > 0) r = r.take(l);
+        return r;
     }
 
     @Scheduled(cron = "0 */5 * * * *") // TODO: rework course system for items linking

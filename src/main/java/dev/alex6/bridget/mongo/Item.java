@@ -14,6 +14,7 @@ public class Item {
     private List<String> linkedCourses;
     private String mainCollege;
     private List<String> linkedColleges;
+    private boolean seen;
 
 
     public String getId() {
@@ -62,5 +63,13 @@ public class Item {
 
     public void setLinkedColleges(List<String> linkedColleges) {
         this.linkedColleges = linkedColleges;
+    }
+
+    public boolean isSeen() {
+        return seen;
+    }
+
+    public void setSeen(boolean seen) {
+        this.seen = seen;
     }
 }
