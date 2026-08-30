@@ -29,6 +29,7 @@ import org.springframework.web.server.ResponseStatusException;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.function.Function;
@@ -166,7 +167,13 @@ public class CourseController {
                                         @RequestParam(defaultValue = "") String e,
                                         @RequestParam(defaultValue = "0") int l) {
         LocalDateTime start = s.isEmpty() ? LocalDateTime.now() : LocalDateTime.parse(s);
-        LocalDateTime end = e.isEmpty() ? LocalDateTime.of(2027, 8, 1, 0, 0) : LocalDateTime.parse(e);
+        LocalDateTime end = switch (e.toLowerCase()) {
+            case "" -> LocalDateTime.of(2027, 8, 1, 0, 0);
+            case "today" -> LocalDate.now()
+                    .plusDays(1)
+                    .atStartOfDay();
+            default -> LocalDateTime.parse(e);
+        };
 
         Flux<SimpleCourse> r = adeService.getCalendar().flatMapIterable(calendar -> {
                     List<VEvent> events = new LinkedList<>();

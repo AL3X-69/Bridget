@@ -55,6 +55,7 @@ export const authenticatedFetch = (url: string, init?: RequestInit): Promise<Res
         if (r.ok) resolve(r);
         else if (r.status === 401) {
             localStorage.removeItem("jwt");
+            redirect("/login");
             reject(new Error("Unauthorized"));
         } else reject(new Error("Non-ok status code: " + r.status));
     }).catch(reject);

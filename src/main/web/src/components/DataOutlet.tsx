@@ -1,10 +1,12 @@
 import { Outlet } from "react-router";
-import DataProvider from "../providers/DataProvider.tsx";
+import {QueryClient, QueryClientProvider} from "@tanstack/react-query";
+
+const queryClient = new QueryClient();
 
 const DataOutlet = () => ((
-    <DataProvider>
+    <QueryClientProvider client={queryClient}>
         <Outlet/>
-    </DataProvider>
+    </QueryClientProvider>
 ));
 
 export default DataOutlet;

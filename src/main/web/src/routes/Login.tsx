@@ -1,7 +1,7 @@
 import bridget from "../assets/bridget-guilty-gear.gif";
 import {login} from "../auth/auth.ts";
 import {Alert, Button, Stack, TextField} from "@mui/material";
-import {useState} from "react";
+import {SubmitEventHandler, useState} from "react";
 import {useNavigate} from "react-router";
 import "./Login.scss";
 
@@ -10,8 +10,8 @@ const Login = () => {
     const [status, setStatus] = useState<number>(0);
     const [username, setUsername] = useState<string>("");
     const [password, setPassword] = useState<string>("");
-
-    const authenticate = () => {
+    const authenticate: SubmitEventHandler<HTMLFormElement> = e => {
+        e.preventDefault();
         setStatus(1);
         login(username, password)
             .then(r => {
@@ -30,33 +30,35 @@ const Login = () => {
                 )
             }
             <img src={bridget} alt={"Bridget GIF"}/>
-            <TextField
-                required
-                id="username"
-                label="Nom d'utilisateur"
-                margin="normal"
-                disabled={status === 1}
-                error={status === 2}
-                value={username}
-                onChange={e => setUsername(e.target.value)}
-            />
-            <TextField
-                required
-                id="password"
-                label="Mot de passe"
-                type="password"
-                margin="normal"
-                disabled={status === 1}
-                error={status === 2}
-                value={password}
-                onChange={e => setPassword(e.target.value)}
-            />
-            <Button
-                variant="contained"
-                fullWidth
-                onClick={authenticate}
-                loading={status === 1}
-            >Se connecter</Button>
+            <form onSubmit={authenticate}>
+                <TextField
+                    required
+                    id="username"
+                    label="Nom d'utilisateur"
+                    margin="dense"
+                    disabled={status === 1}
+                    error={status === 2}
+                    value={username}
+                    onChange={e => setUsername(e.target.value)}
+                />
+                <TextField
+                    required
+                    id="password"
+                    label="Mot de passe"
+                    type="password"
+                    margin="normal"
+                    disabled={status === 1}
+                    error={status === 2}
+                    value={password}
+                    onChange={e => setPassword(e.target.value)}
+                />
+                <Button
+                    variant="contained"
+                    fullWidth
+                    type="submit"
+                    loading={status === 1}
+                >Se connecter</Button>
+            </form>
         </Stack>
     ));
 };
