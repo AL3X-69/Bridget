@@ -23,8 +23,8 @@ pipeline {
             }
             post {
                 success {
-                    sh 'mkdir src/main/java/resources/static'
-                    sh 'cp src/main/web/dist/* src/main/java/resources/static'
+                    sh 'mkdir src/main/resources/static'
+                    sh 'cp src/main/web/dist/* src/main/resources/static'
                 }
             }
         }
