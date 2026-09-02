@@ -1,4 +1,4 @@
-import {FC} from "react";
+import {FC, SubmitEventHandler, useState} from "react";
 import {
     Button,
     Dialog,
@@ -7,20 +7,39 @@ import {
     DialogTitle, TextField,
 } from "@mui/material";
 
-import {Item} from "../../api/items.ts";
+import {useMutation, useQueryClient} from "@tanstack/react-query";
+import {addCollege, College} from "../../api/colleges.ts";
 
-interface CollegesDialogProps {
+interface CreateCollegeDialogProps {
     open: boolean,
     handleClose: () => void,
-    item: Item
 }
 
-const CreateCollegeDialog: FC<CollegesDialogProps> = ({open, handleClose}) => {
+const CreateCollegeDialog: FC<CreateCollegeDialogProps> = ({open, handleClose}) => {
+    const client = useQueryClient();
+    const [college, setCollege] = useState<College>({
+        color: "",
+        keywords: [],
+        name: "",
+        icon: "",
+        emoji: ""
+    });
+    const mutation = useMutation({
+        mutationFn: addCollege,
+        onSuccess: () => client.invalidateQueries({queryKey: ["colleges"]}).then(() => handleClose())
+    });
+
+
+    const handleSubmit: SubmitEventHandler<HTMLFormElement> = e => {
+        e.preventDefault();
+        mutation.mutate(college);
+    };
+
     return (
         <Dialog open={open} onClose={handleClose}>
             <DialogTitle>Création d'un collège</DialogTitle>
             <DialogContent>
-                <form id={"college-creation"}>
+                <form id={"college-creation"} onSubmit={handleSubmit}>
                     <TextField
                         autoFocus
                         required
@@ -31,6 +50,8 @@ const CreateCollegeDialog: FC<CollegesDialogProps> = ({open, handleClose}) => {
                         type="text"
                         fullWidth
                         variant="standard"
+                        value={college.name}
+                        onChange={e => setCollege({...college, name: e.target.value})}
                     />
                     <TextField
                         autoFocus
@@ -42,6 +63,8 @@ const CreateCollegeDialog: FC<CollegesDialogProps> = ({open, handleClose}) => {
                         type="color"
                         fullWidth
                         variant="standard"
+                        value={college.color}
+                        onChange={e => setCollege({...college, color: e.target.value})}
                     />
                     <TextField
                         autoFocus
@@ -53,6 +76,8 @@ const CreateCollegeDialog: FC<CollegesDialogProps> = ({open, handleClose}) => {
                         type="text"
                         fullWidth
                         variant="standard"
+                        value={college.icon}
+                        onChange={e => setCollege({...college, icon: e.target.value})}
                     />
                     <TextField
                         autoFocus
@@ -63,23 +88,13 @@ const CreateCollegeDialog: FC<CollegesDialogProps> = ({open, handleClose}) => {
                         type="text"
                         fullWidth
                         variant="standard"
-                    />
-                    <TextField
-                        autoFocus
-                        required
-                        margin="dense"
-                        id="page"
-                        name="page"
-                        label="Page"
-                        type="text"
-                        fullWidth
-                        variant="standard"
+                        onChange={e => setCollege({...college, keywords: e.target.value.split(",").map(s => s.trim())})}
                     />
                 </form>
             </DialogContent>
             <DialogActions>
-                <Button onClick={handleClose}>Annuler</Button>
-                <Button type="submit" form="college-creation">
+                <Button onClick={handleClose} loading={mutation.isPending} disabled={mutation.isPending}>Annuler</Button>
+                <Button type="submit" form="college-creation" loading={mutation.isPending} disabled={mutation.isPending}>
                     Valider
                 </Button>
             </DialogActions>

@@ -158,15 +158,13 @@ public class CourseController {
                         );
                     }).then(Mono.just(course));
                 });
-
-
     }
 
     @GetMapping("/direct")
     public Flux<SimpleCourse> getDirect(@RequestParam(defaultValue = "") String s,
                                         @RequestParam(defaultValue = "") String e,
                                         @RequestParam(defaultValue = "0") int l) {
-        LocalDateTime start = s.isEmpty() ? LocalDateTime.now() : LocalDateTime.parse(s);
+        LocalDateTime start = s.isEmpty() ? LocalDate.now().atStartOfDay() : LocalDateTime.parse(s);
         LocalDateTime end = switch (e.toLowerCase()) {
             case "" -> LocalDateTime.of(2027, 8, 1, 0, 0);
             case "today" -> LocalDate.now()

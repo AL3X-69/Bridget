@@ -38,25 +38,25 @@ export const requireAuth = async () => {
     return null;
 };
 
-export const authenticatedFetch = (url: string, init?: RequestInit): Promise<Response> => new Promise((resolve, reject) => {
+export const authenticatedFetch = async (url: string, init?: RequestInit): Promise<Response> => {
     const jwt = localStorage.getItem("jwt");
-    if (jwt === null) {
-        reject(new Error("Unauthorized"));
-        return;
-    }
+    if (jwt === null) throw new Error("Unauthorized");
 
-    fetch(url, {
+    const r = await fetch(url, {
+        ...init,
         headers: {
             Accept: "application/json",
-            Authorization: "Bearer " + jwt
-        },
-        ...init
-    }).then(async r => {
-        if (r.ok) resolve(r);
-        else if (r.status === 401) {
-            localStorage.removeItem("jwt");
-            redirect("/login");
-            reject(new Error("Unauthorized"));
-        } else reject(new Error("Non-ok status code: " + r.status));
-    }).catch(reject);
-});
+            Authorization: "Bearer " + jwt,
+            ...init?.headers
+        }
+    });
+
+    if (r.ok) return r;
+    else if (r.status === 401) {
+        localStorage.removeItem("jwt");
+        setTimeout(() => { // TODO: store current page and redirect after login
+            window.location.href = "/login";
+        }, 100);
+        throw new Error("Unauthorized");
+    } else throw new Error("Non-ok status code: " + r.status);
+};
