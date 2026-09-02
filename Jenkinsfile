@@ -24,7 +24,7 @@ pipeline {
             post {
                 success {
                     sh 'mkdir src/main/resources/static'
-                    sh 'cp src/main/web/dist/* src/main/resources/static'
+                    sh 'cp -r src/main/web/dist/* src/main/resources/static'
                 }
             }
         }
