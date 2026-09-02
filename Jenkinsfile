@@ -22,8 +22,10 @@ pipeline {
                 }
             }
             post {
-                sh 'mkdir src/main/java/resources/static'
-                sh 'cp src/main/web/dist/* src/main/java/resources/static'
+                success {
+                    sh 'mkdir src/main/java/resources/static'
+                    sh 'cp src/main/web/dist/* src/main/java/resources/static'
+                }
             }
         }
         stage('Build') {
