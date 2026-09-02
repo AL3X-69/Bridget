@@ -1,5 +1,6 @@
 bridget:
-  ade-url: https://adelb.univ-lyon1.fr/jsp/custom/modules/plannings/anonymous_cal.jsp?resources=34859,94952&projectId=0&calType=ical&firstDate=2024-08-19&lastDate=2025-08-01
+  ade-url: https://edt.univ-lyon1.fr/jsp/custom/modules/plannings/anonymous_cal.jsp?resources=54606&projectId=1&calType=ical&firstDate=2026-08-23&lastDate=2027-08-01
+  ade-enabled: false
   notion:
     api-key: secret_j0CpjXm5shiLp21TYhXjc0OncIiTlR80yqiD9c9XNk8
     db: 0aa9d7ff-30e4-43db-bb64-87acd02fe7c0
@@ -28,3 +29,5 @@ bridget:
     LCA: 📰
     Semiologie Generale: 🔍
     Autre: ❓
+  session-start: 2025-08-20
+  exam-date: 2025-10-28

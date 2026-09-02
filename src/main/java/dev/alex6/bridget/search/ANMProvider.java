@@ -1,7 +1,5 @@
 package dev.alex6.bridget.search;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-
 import org.jetbrains.annotations.NotNull;
 import org.jsoup.Jsoup;
 

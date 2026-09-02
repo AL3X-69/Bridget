@@ -1,24 +1,16 @@
 package dev.alex6.bridget.mongo;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
-import dev.alex6.bridget.util.JacksonUtils;
-import dev.alex6.bridget.util.NotionJsonUtils;
+import net.fortuna.ical4j.model.ConstraintViolationException;
 import net.fortuna.ical4j.model.component.VEvent;
-import net.fortuna.ical4j.model.property.Location;
 import org.apache.commons.codec.digest.DigestUtils;
-import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.data.annotation.Id;
-import org.springframework.data.annotation.Transient;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.util.Arrays;
 import java.util.LinkedList;
 import java.util.List;
-import java.util.Optional;
 
 @Document(collection = "Courses")
 public class Course {
@@ -27,28 +19,22 @@ public class Course {
     private LocalDateTime startTime;
     private LocalDateTime endTime;
     private String location;
-    private String course;
+    private String subjectId;
     private String name;
     private String page;
     private boolean written;
     private LocalDateTime writtenOn;
     private List<Review> reviews;
 
-    @Transient
-    public static final String[] VALID_COURSE_NAMES = {"AFGSU", "BMCP", "Cardiologie", "HGE", "SHS", "Pneumologie",
-            "Sémiologie Générale", "LCA", "Imagerie", "Urologie-Néphrologie", "Gynéco BDR", "Rhumatologie - Orthopédie",
-            "MNE", "Immunologie", "Autre"};
-    @Transient
-    private final ObjectMapper mapper = JacksonUtils.createMapper();
-
     public Course() {}
 
-    public Course(LocalDateTime startTime, LocalDateTime endTime, String location, String id, String course, String name) {
+    public Course(LocalDateTime startTime, LocalDateTime endTime, String location, String id, String subjectId,
+                  String name) {
         this.startTime = startTime;
         this.endTime = endTime;
         this.location = location;
         this.id = id;
-        this.course = course;
+        this.subjectId = subjectId;
         this.name = name;
         this.written = false;
         this.reviews = new LinkedList<>();
@@ -86,12 +72,12 @@ public class Course {
         this.id = id;
     }
 
-    public String getCourse() {
-        return course;
+    public String getSubjectId() {
+        return subjectId;
     }
 
-    public void setCourse(String course) {
-        this.course = course;
+    public void setSubjectId(String subjectId) {
+        this.subjectId = subjectId;
     }
 
     public String getName() {
@@ -100,13 +86,6 @@ public class Course {
 
     public void setName(String name) {
         this.name = name;
-    }
-
-    private static String validateCourseName(@NotNull String s) {
-        Optional<String> valid = Arrays.stream(VALID_COURSE_NAMES)
-                .filter(c -> s.toUpperCase().startsWith(c.toUpperCase()))
-                .findFirst();
-        return valid.orElse("Autre");
     }
 
     public String getPage() {
@@ -146,17 +125,17 @@ public class Course {
         private int number;
         private boolean qcm;
         private boolean rereading;
-        private int qcmEfficacity;
+        private int qcmEfficiency;
         private boolean done;
 
         public Review() {}
 
-        public Review(LocalDate date, int number, boolean qcm, boolean rereading, int qcmEfficacity, boolean done) {
+        public Review(LocalDate date, int number, boolean qcm, boolean rereading, int qcmEfficiency, boolean done) {
             this.date = date;
             this.number = number;
             this.qcm = qcm;
             this.rereading = rereading;
-            this.qcmEfficacity = qcmEfficacity;
+            this.qcmEfficiency = qcmEfficiency;
             this.done = done;
         }
 
@@ -192,12 +171,20 @@ public class Course {
             this.rereading = rereading;
         }
 
-        public int getQcmEfficacity() {
-            return qcmEfficacity;
+        public int getQcmEfficiency() {
+            return qcmEfficiency;
         }
 
-        public void setQcmEfficacity(int qcmEfficacity) {
-            this.qcmEfficacity = qcmEfficacity;
+        public void setQcmEfficiency(int qcmEfficiency) {
+            this.qcmEfficiency = qcmEfficiency;
+        }
+
+        public boolean isDone() {
+            return done;
+        }
+
+        public void setDone(boolean done) {
+            this.done = done;
         }
 
         public Review getNextReview() {
@@ -213,29 +200,23 @@ public class Course {
         }
     }
 
-    @Contract("_ -> new")
     public static @NotNull Course fromVEvent(@NotNull VEvent vEvent) {
-        String name = vEvent.getSummary().orElseThrow().getValue();
+        String name = vEvent.getSummary().getValue();
+
+        String location;
+        try {
+            location = vEvent.getLocation().getValue();
+        } catch (NullPointerException | ConstraintViolationException e) {
+            location = "";
+        }
+
         return new Course(
-                LocalDateTime.from(vEvent.getDateTimeStart().orElseThrow().getDate()),
-                LocalDateTime.from(vEvent.getDateTimeEnd().orElseThrow().getDate()),
-                vEvent.getLocation().map(Location::getValue).orElse(""),
+                LocalDateTime.from(vEvent.getDateTimeStart().getDate()),
+                LocalDateTime.from(vEvent.getDateTimeEnd().getDate()),
+                location,
                 DigestUtils.sha1Hex(vEvent.getUid().orElseThrow().getValue()).substring(0, 10),
-                validateCourseName(name),
+                null,
                 name
         );
-    }
-
-    public ObjectNode toPropertiesJson() {
-        ObjectNode node = mapper.createObjectNode();
-        ObjectNode dateNode = mapper.createObjectNode();
-        dateNode.put("start", startTime.toString());
-        dateNode.put("end", endTime.toString());
-        node.set("Date", mapper.createObjectNode().set("date", dateNode));
-        node.set("Lieu", NotionJsonUtils.buildRichText(location));
-        node.set("Id", NotionJsonUtils.buildRichText(id));
-        node.set("Cours", mapper.createObjectNode().set("select", mapper.createObjectNode().put("name", course)));
-        node.set("Nom", NotionJsonUtils.buildTextBlock(name, "title"));
-        return node;
     }
 }
