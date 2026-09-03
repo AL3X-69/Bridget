@@ -3,6 +3,7 @@ package dev.alex6.bridget.mongo;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @Document(collection = "Items")
@@ -14,7 +15,7 @@ public class Item {
     private List<String> linkedCourses;
     private String mainCollege;
     private List<String> linkedColleges;
-    private boolean seen;
+    private LocalDate seen;
 
 
     public String getId() {
@@ -65,11 +66,11 @@ public class Item {
         this.linkedColleges = linkedColleges;
     }
 
-    public boolean isSeen() {
+    public LocalDate getSeen() {
         return seen;
     }
 
-    public void setSeen(boolean seen) {
+    public void setSeen(LocalDate seen) {
         this.seen = seen;
     }
 }

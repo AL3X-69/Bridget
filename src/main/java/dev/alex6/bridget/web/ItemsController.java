@@ -1,6 +1,5 @@
 package dev.alex6.bridget.web;
 
-import com.mongodb.client.model.Updates;
 import dev.alex6.bridget.mongo.Item;
 import dev.alex6.bridget.mongo.ItemRepository;
 import org.slf4j.Logger;
@@ -12,7 +11,6 @@ import org.springframework.core.io.Resource;
 import org.springframework.data.mongodb.core.ReactiveMongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Update;
-import org.springframework.data.mongodb.core.query.UpdateDefinition;
 import org.springframework.web.bind.annotation.*;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
@@ -21,6 +19,7 @@ import tools.jackson.dataformat.csv.CsvMapper;
 import tools.jackson.dataformat.csv.CsvSchema;
 
 import java.io.IOException;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -54,6 +53,16 @@ public class ItemsController {
                 .findAndModify();
     }
 
+    @PatchMapping("/{n}/seen")
+    public Mono<Item> markItemSeen(@PathVariable("n") int n, @RequestBody DateBody body) {
+        LocalDate date = LocalDate.now();
+        if (body != null && !body.date.isEmpty()) date = LocalDate.parse(body.date);
+        return reactiveMongoTemplate.update(Item.class)
+                .matching(Criteria.where("number").is(n))
+                .apply(Update.update("seen", date))
+                .findAndModify();
+    }
+
     @EventListener(ApplicationReadyEvent.class)
     public void syncItems() throws IOException {
         if (synced) return;
@@ -84,6 +93,8 @@ public class ItemsController {
                 .doOnTerminate(() -> log.info("Item sync completed"))
                 .subscribe();
     }
+
+    public record DateBody(String date) {}
 
     private static class CsvItem {
         private int id;

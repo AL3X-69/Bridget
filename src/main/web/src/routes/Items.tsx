@@ -1,12 +1,14 @@
-import {FC, useState, MouseEvent} from "react";
+import {FC, useState, MouseEvent, Fragment} from "react";
 import {DataGrid, GridColDef} from "@mui/x-data-grid";
-import {useQueries} from "@tanstack/react-query";
-import {fetchItems, Item} from "../api/items.ts";
-import {Checkbox, Chip, ListItemIcon, ListItemText, Menu, MenuItem, PopoverPosition} from "@mui/material";
+import {useMutation, useQueries, useQueryClient} from "@tanstack/react-query";
+import {fetchItems, Item, setItemSeen} from "../api/items.ts";
+import {Checkbox, Chip, ListItemIcon, ListItemText, Menu, MenuItem, PopoverPosition, Typography} from "@mui/material";
 import {Icon} from "@iconify/react/dist/iconify.js";
 import CollegesDialog from "../components/modals/CollegesDialog.tsx";
 import {College, fetchColleges} from "../api/colleges.ts";
 import "./Items.scss";
+import {formatDate, parse} from "date-fns";
+import DateDialog from "../components/modals/DateDialog.tsx";
 
 interface FullItem extends Omit<Item, "linked_colleges" | "main_college"> {
     linked_colleges: College[];
@@ -39,9 +41,14 @@ const COLUMNS: GridColDef[] = [
     {
         field: "seen",
         headerName: "Vu",
-        renderCell: params => (
-            <Checkbox checked={params.value} disabled/>
-        )
+        renderCell: params => (<>
+            <Checkbox checked={params.value !== undefined} disabled/>
+            {
+                params.value && <Typography variant="caption">
+                    Vu le {formatDate(parse(params.value, "yyyy-MM-dd", new Date()), "dd/MM/yy")}
+                </Typography>
+            }
+        </>)
     }
 ];
 
@@ -75,6 +82,16 @@ const Items: FC = () => {
     const [selectedRow, setSelectedRow] = useState<FullItem | null>(null);
     const [anchor, setAnchor] = useState<PopoverPosition>();
     const [cdOpen, setCdOpen] = useState<boolean>(false);
+    const [dateOpen, setDateOpen] = useState<boolean>(false);
+    const client = useQueryClient();
+    const mutation = useMutation({
+        mutationFn: (variables: {n: number, date: Date}) =>
+            setItemSeen(variables.n, formatDate(variables.date, "yyyy-MM-dd")),
+        onSuccess: data => {
+            client.setQueryData(["items", data.number], data);
+            client.invalidateQueries({queryKey: ["items"]}).then(() => setDateOpen(false));
+        }
+    });
 
     const handleContextMenu = (event: MouseEvent) => {
         event.preventDefault();
@@ -142,16 +159,33 @@ const Items: FC = () => {
                         Gérer les collèges liés
                     </ListItemText>
                 </MenuItem>
+                <MenuItem onClick={() => setDateOpen(true)}
+                          disabled={selectedRow != undefined && selectedRow.seen != undefined}>
+                    <ListItemIcon>
+                        <Icon icon={"mdi:check-all"}/>
+                    </ListItemIcon>
+                    <ListItemText>
+                        Marquer comme vu
+                    </ListItemText>
+                </MenuItem>
             </Menu>
             {
-                selectedRow && <CollegesDialog open={cdOpen}
-                                               key={selectedRow.number}
+                selectedRow && (
+                    <Fragment key={selectedRow.number}>
+                        <CollegesDialog open={cdOpen}
                                                handleClose={() => {
                                                    setCdOpen(false);
                                                    setAnchor(undefined);
                                                }}
                                                item={fullToSimpleItem(selectedRow)}/>
+                        <DateDialog query={"A quelle date le cours a t'il été vu ?"}
+                                    open={dateOpen}
+                                    processResult={d => mutation.mutate({n: selectedRow.number, date: d})}
+                                    handleClose={() => setDateOpen(false)}/>
+                    </Fragment>
+                )
             }
+
         </div>
     );
 };

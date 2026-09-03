@@ -46,7 +46,7 @@ const Login = () => {
                     id="password"
                     label="Mot de passe"
                     type="password"
-                    margin="normal"
+                    margin="dense"
                     disabled={status === 1}
                     error={status === 2}
                     value={password}

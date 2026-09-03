@@ -24,7 +24,7 @@ interface CollegesDialogProps {
 
 const CollegesDialog: FC<CollegesDialogProps> = ({open, handleClose, item}) => {
     const client = useQueryClient();
-    const query = useQuery({queryKey: ["colleges"], queryFn: fetchColleges});
+    const query = useQuery({queryKey: ["colleges"], queryFn: fetchColleges, staleTime: 60000});
     const mutation = useMutation({
         mutationFn: (colleges: string[]) => updateItemColleges(colleges, item!.number),
         onSuccess: item => {

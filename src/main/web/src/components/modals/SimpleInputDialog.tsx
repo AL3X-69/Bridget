@@ -14,7 +14,7 @@ interface SimpleInputDialogProps {
 
 const SimpleInputDialog: FC<SimpleInputDialogProps> = (props) => {
     const [value, setValue] = useState("");
-    let working = false;
+    const [working, setWorking] = useState(false);
 
     return (
         <Dialog open={props.open} onClose={props.handleClose}>
@@ -38,7 +38,7 @@ const SimpleInputDialog: FC<SimpleInputDialogProps> = (props) => {
             <DialogActions>
                 <Button onClick={props.handleClose} disabled={working}>Cancel</Button>
                 <Button onClick={() => {
-                    working = true;
+                    setWorking(true);
                     props.processResult(value);
                 }} disabled={working}>Send</Button>
             </DialogActions>
