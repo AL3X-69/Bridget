@@ -1,4 +1,4 @@
-import {FC} from "react";
+import {FC, useEffect, useState} from "react";
 import "./Home.scss";
 import {
     Paper,
@@ -10,7 +10,7 @@ import {
     ListItemAvatar,
     Avatar,
     IconButton,
-    ListItemText
+    ListItemText, Skeleton, LinearProgress
 } from "@mui/material";
 import bridget from "../assets/bridget-guilty-gear.gif";
 import {Icon} from "@iconify/react/dist/iconify.js";
@@ -18,6 +18,10 @@ import {format, isToday, parseJSON} from "date-fns";
 import {fr} from "date-fns/locale/fr";
 import {useQuery} from "@tanstack/react-query";
 import {Course, fetchCourses} from "../api/courses.ts";
+import {College, fetchColleges} from "../api/colleges.ts";
+import CollegesDialog from "../components/modals/CollegesDialog.tsx";
+import {Box} from "@mui/system";
+import {fetchItems, Item} from "../api/items.ts";
 
 const formatDate = (c: Course) => {
     const start = parseJSON(c.start);
@@ -28,6 +32,17 @@ const formatDate = (c: Course) => {
 const formatLocation = (c: Course) => {
     if (c.location == undefined) return "";
     return c.location.replaceAll(" (prévoir pc)", "");
+};
+
+const getCollegeProgress = (items: Item[], c: College) => {
+    const collegeItems = items.filter(i => i.linked_colleges?.includes(c.id!));
+    const seenItems = collegeItems.filter(i => i.seen);
+    return [seenItems, collegeItems];
+};
+
+const computeCollegeProgress = (items: Item[], c: College) => {
+    const [seenItems, collegeItems] = getCollegeProgress(items, c);
+    return seenItems.length / collegeItems.length * 100;
 };
 
 /*
@@ -46,7 +61,17 @@ const Home: FC = () => {
             .then(setCourses);
     }, []);*/
 
-    const query = useQuery({queryKey: ["courses"], queryFn: fetchCourses});
+    const coursesQuery = useQuery({queryKey: ["courses"], queryFn: fetchCourses});
+    const itemsQuery = useQuery({queryKey: ["items"], queryFn: fetchItems});
+    const collegesQuery = useQuery({queryKey: ["colleges"], queryFn: fetchColleges});
+    const [open, setOpen] = useState(false);
+    const [sessionColleges, setSessionColleges] = useState<string[]>(() => {
+        return JSON.parse(localStorage.getItem("session-colleges") || "[]");
+    });
+
+    useEffect(() => {
+        localStorage.setItem("session-colleges", JSON.stringify(sessionColleges));
+    }, [sessionColleges]);
 
     return (
         <main id="home">
@@ -59,12 +84,14 @@ const Home: FC = () => {
                             </Typography>
                             <List>
                                 <ListItem secondaryAction={
-                                    <IconButton
-                                        onClick={() =>
-                                            window.open("https://www.edn.fr/app/trainings/ancrage", "_blank")?.focus()}>
-                                        <Icon icon={"mdi:external-link"}/>
-                                    </IconButton>
-                                }>
+                                               <IconButton
+                                                  onClick={() =>
+                                                      window.open("https://www.edn.fr/app/trainings/ancrage", "_blank")
+                                                          ?.focus()
+                                                  }>
+                                                  <Icon icon={"mdi:external-link"}/>
+                                              </IconButton>
+                                          }>
                                     <ListItemAvatar>
                                         <Avatar sx={{bgcolor: "#0040E2"}}>
                                             <Icon icon={"mdi:anchor"}/>
@@ -74,31 +101,76 @@ const Home: FC = () => {
                                         Ancrages
                                     </ListItemText>
                                 </ListItem>
-                                {query.isSuccess && query.data.filter(v => isToday(parseJSON(v.start))).map((c, i) =>
-                                    <ListItem sx={{ph: 2}} secondaryAction={
-                                        <IconButton>
-                                            <Icon
-                                                icon="mdi:dots-vertical"/>
-                                        </IconButton>
-                                    } key={i}>
-                                        <ListItemAvatar>
-                                            <Avatar>
-                                                <Icon icon={"healthicons:gynecology"} fontSize={"1.75rem"}/>
-                                            </Avatar>
-                                        </ListItemAvatar>
-                                        <ListItemText
-                                            primary={c.name}
-                                            secondary={`${formatLocation(c)} | ${formatDate(c)}`}
-                                        />
-                                    </ListItem>
-                                )}
+                                {coursesQuery.isSuccess && coursesQuery.data.filter(v => isToday(parseJSON(v.start)))
+                                    .map((c, i) =>
+                                        <ListItem sx={{ph: 2}} secondaryAction={
+                                                                   <IconButton>
+                                                                       <Icon
+                                                                           icon="mdi:dots-vertical"/>
+                                                                   </IconButton>
+                                                               } key={i}>
+                                            <ListItemAvatar>
+                                                <Avatar>
+                                                    <Icon icon={"healthicons:gynecology"} fontSize={"1.75rem"}/>
+                                                </Avatar>
+                                            </ListItemAvatar>
+                                            <ListItemText
+                                                primary={c.name}
+                                                secondary={`${formatLocation(c)} | ${formatDate(c)}`}
+                                            />
+                                        </ListItem>
+                                    )}
                             </List>
                         </Paper>
-                        <Paper>
+                        <Paper sx={{position: "relative"}}>
+                            <IconButton sx={{position: "absolute", top: 8, right: 8}} onClick={() => setOpen(true)}>
+                                <Icon icon={"mdi:cog"}/>
+                            </IconButton>
                             <Typography variant={"h5"} sx={{m: 2, mb: 0}}>
-                                Collèges
+                                Collèges du semestre
                             </Typography>
-
+                            <List>
+                                {
+                                    collegesQuery.isSuccess ? sessionColleges
+                                        .map(id => collegesQuery.data.find(c => c.id === id))
+                                        .filter(item => item !== undefined)
+                                        .map(c => (
+                                            <ListItem key={c.id}>
+                                                <ListItemAvatar>
+                                                    <Avatar sx={{bgcolor: c.color}}>
+                                                        <Icon icon={c.icon}/>
+                                                    </Avatar>
+                                                </ListItemAvatar>
+                                                <Stack direction={"column"} sx={{width: "100%"}}>
+                                                    <ListItemText primary={c.name}/>
+                                                    {
+                                                        itemsQuery.isSuccess &&
+                                                        <Box sx={{width: "100%", color: c.color, display: "flex", alignItems: "center", gap: 1}}>
+                                                            <Box sx={{flexGrow: 1}}>
+                                                                <LinearProgress
+                                                                    variant="determinate"
+                                                                    color={"inherit"}
+                                                                    value={computeCollegeProgress(itemsQuery.data, c)}
+                                                                />
+                                                            </Box>
+                                                            <Typography variant="caption">
+                                                                {getCollegeProgress(itemsQuery.data, c)[0].length} / {getCollegeProgress(itemsQuery.data, c)[1].length} ({Math.round(computeCollegeProgress(itemsQuery.data, c))}%)
+                                                            </Typography>
+                                                        </Box>
+                                                    }
+                                                </Stack>
+                                            </ListItem>
+                                        )) : collegesQuery.isPending ? <Skeleton height={100}/>
+                                        : <p style={{color: "red"}}>Failed to load colleges</p>
+                                }
+                                <CollegesDialog open={open} handleClose={() => setOpen(false)}
+                                                key={`${open}`}
+                                                handleSubmit={colleges => {
+                                                    setSessionColleges(colleges);
+                                                    setOpen(false);
+                                                }}
+                                                initialSelection={sessionColleges}/>
+                            </List>
                         </Paper>
                     </Stack>
                 </Grid>

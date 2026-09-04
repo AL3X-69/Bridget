@@ -1,7 +1,7 @@
 import {FC, useState, MouseEvent, Fragment} from "react";
 import {DataGrid, GridColDef} from "@mui/x-data-grid";
 import {useMutation, useQueries, useQueryClient} from "@tanstack/react-query";
-import {fetchItems, Item, setItemSeen} from "../api/items.ts";
+import {fetchItems, Item, setItemSeen, updateItemColleges} from "../api/items.ts";
 import {Checkbox, Chip, ListItemIcon, ListItemText, Menu, MenuItem, PopoverPosition, Typography} from "@mui/material";
 import {Icon} from "@iconify/react/dist/iconify.js";
 import CollegesDialog from "../components/modals/CollegesDialog.tsx";
@@ -52,12 +52,6 @@ const COLUMNS: GridColDef[] = [
     }
 ];
 
-const fullToSimpleItem = (i: FullItem) => ({
-    ...i,
-    main_college: i.main_college?.id,
-    linked_colleges: i.linked_colleges.map(c => c.id!)
-});
-
 const Items: FC = () => {
     const items = useQueries({
         queries: [
@@ -85,11 +79,24 @@ const Items: FC = () => {
     const [dateOpen, setDateOpen] = useState<boolean>(false);
     const client = useQueryClient();
     const mutation = useMutation({
-        mutationFn: (variables: {n: number, date: Date}) =>
+        mutationFn: (variables: { n: number, date: Date }) =>
             setItemSeen(variables.n, formatDate(variables.date, "yyyy-MM-dd")),
         onSuccess: data => {
             client.setQueryData(["items", data.number], data);
-            client.invalidateQueries({queryKey: ["items"]}).then(() => setDateOpen(false));
+            client.invalidateQueries({queryKey: ["items"]}).then(() => {
+                setDateOpen(false);
+                setAnchor(undefined);
+            });
+        }
+    });
+    const itemCollegesMutation = useMutation({
+        mutationFn: (colleges: string[]) => updateItemColleges(colleges, selectedRow!.number),
+        onSuccess: item => {
+            client.setQueryData(["items", item.number], item);
+            client.invalidateQueries({queryKey: ["items"]}).then(() => {
+                setCdOpen(false);
+                setAnchor(undefined);
+            });
         }
     });
 
@@ -173,11 +180,14 @@ const Items: FC = () => {
                 selectedRow && (
                     <Fragment key={selectedRow.number}>
                         <CollegesDialog open={cdOpen}
-                                               handleClose={() => {
-                                                   setCdOpen(false);
-                                                   setAnchor(undefined);
-                                               }}
-                                               item={fullToSimpleItem(selectedRow)}/>
+                                        handleClose={() => {
+                                            setCdOpen(false);
+                                            setAnchor(undefined);
+                                        }}
+                                        allowCreation={true}
+                                        handleSubmit={itemCollegesMutation.mutate}
+                                        initialSelection={selectedRow.linked_colleges.map(c => c.id)
+                                            .filter(s => s != undefined)}/>
                         <DateDialog query={"A quelle date le cours a t'il été vu ?"}
                                     open={dateOpen}
                                     processResult={d => mutation.mutate({n: selectedRow.number, date: d})}

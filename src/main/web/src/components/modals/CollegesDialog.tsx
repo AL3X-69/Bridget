@@ -10,30 +10,24 @@ import {
     ListItemAvatar, ListItemText,
     Skeleton
 } from "@mui/material";
-import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query";
+import {useQuery} from "@tanstack/react-query";
 import {Icon} from "@iconify/react/dist/iconify.js";
 import {College, fetchColleges} from "../../api/colleges.ts";
-import {Item, updateItemColleges} from "../../api/items.ts";
 import CreateCollegeDialog from "./CreateCollegeDialog.tsx";
 
 interface CollegesDialogProps {
     open: boolean,
     handleClose: () => void,
-    item: Item,
+    handleSubmit: (colleges: string[]) => void,
+    allowCreation?: boolean,
+    initialSelection?: string[]
 }
 
-const CollegesDialog: FC<CollegesDialogProps> = ({open, handleClose, item}) => {
-    const client = useQueryClient();
-    const query = useQuery({queryKey: ["colleges"], queryFn: fetchColleges, staleTime: 60000});
-    const mutation = useMutation({
-        mutationFn: (colleges: string[]) => updateItemColleges(colleges, item!.number),
-        onSuccess: item => {
-            client.setQueryData(["items", item.number], item);
-            client.invalidateQueries({queryKey: ["items"]}).then(handleClose);
-        }
-    });
+const CollegesDialog: FC<CollegesDialogProps> = ({open, handleClose, allowCreation, handleSubmit, initialSelection}) => {
+    const query = useQuery({queryKey: ["colleges"], queryFn: fetchColleges});
     const [cdOpen, setCdOpen] = useState(false);
-    const [selectedColleges, setSelectedColleges] = useState<string[]>(item.linked_colleges || []);
+    const [selectedColleges, setSelectedColleges] = useState<string[]>(initialSelection || []);
+    const [working, setWorking] = useState(false);
 
     const toggleCollege = (c: College, add: boolean) => {
         if (c.id === undefined) return;
@@ -41,11 +35,9 @@ const CollegesDialog: FC<CollegesDialogProps> = ({open, handleClose, item}) => {
         else setSelectedColleges(selectedColleges.filter(id => c.id !== id));
     };
 
-    if (item === null) return null;
-
     return (
         <Dialog open={open} onClose={handleClose}>
-            <DialogTitle>Gérer les collèges de l'item {item.number}</DialogTitle>
+            <DialogTitle>Séléction des collèges</DialogTitle>
             <DialogContent sx={{px: 0}}>
                 {
                     query.isLoading ? <Skeleton/> : query.isError ? <p>Impossible de charger les collèges</p> :
@@ -67,15 +59,20 @@ const CollegesDialog: FC<CollegesDialogProps> = ({open, handleClose, item}) => {
                 }
             </DialogContent>
             <DialogActions>
-                <Button color={"primary"} onClick={() => setCdOpen(true)}
-                        disabled={mutation.isPending} loading={mutation.isPending}>
-                    Ajouter un collège
-                </Button>
+                {
+                    allowCreation && <Button color={"primary"} onClick={() => setCdOpen(true)} disabled={working}
+                                             loading={working}>
+                        Ajouter un collège
+                    </Button>
+                }
                 <Button variant={"contained"}
                         color={"success"}
-                        onClick={() => mutation.mutate(selectedColleges)}
-                        disabled={mutation.isPending}
-                        loading={mutation.isPending}>
+                        onClick={() => {
+                            setWorking(true);
+                            handleSubmit(selectedColleges);
+                        }}
+                        disabled={working}
+                        loading={working}>
                     Sauvegarder et fermer
                 </Button>
             </DialogActions>

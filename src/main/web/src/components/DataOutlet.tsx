@@ -4,7 +4,13 @@ import {LocalizationProvider} from "@mui/x-date-pickers";
 import {AdapterDateFns} from "@mui/x-date-pickers/AdapterDateFns";
 import {fr} from "date-fns/locale/fr";
 
-const queryClient = new QueryClient();
+const queryClient = new QueryClient({
+    defaultOptions: {
+        queries: {
+            staleTime: 60000
+        }
+    }
+});
 
 const DataOutlet = () => ((
     <QueryClientProvider client={queryClient}>
