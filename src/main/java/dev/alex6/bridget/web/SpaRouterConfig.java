@@ -16,7 +16,7 @@ import java.nio.charset.Charset;
 
 @Configuration
 public class SpaRouterConfig {
-    @Value("spring.profiles.active")
+    @Value("${spring.profiles.active}")
     private String profile;
 
     @Bean
