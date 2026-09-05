@@ -22,6 +22,7 @@ import {College, fetchColleges} from "../api/colleges.ts";
 import CollegesDialog from "../components/modals/CollegesDialog.tsx";
 import {Box} from "@mui/system";
 import {fetchItems, Item} from "../api/items.ts";
+import ActivityHistory from "../components/ActivityHistory.tsx";
 
 const formatDate = (c: Course) => {
     const start = parseJSON(c.start);
@@ -45,6 +46,11 @@ const computeCollegeProgress = (items: Item[], c: College) => {
     return seenItems.length / collegeItems.length * 100;
 };
 
+const getCompletionText = (items: Item[], c: College) => {
+    const [seen, full] = getCollegeProgress(items, c);
+    return `${seen.length} / ${full.length} (${Math.round(computeCollegeProgress(items, c))}%)`;
+};
+
 /*
  * Home Page widgets :
  * Bridget Tamagotchi status (yay)
@@ -53,20 +59,14 @@ const computeCollegeProgress = (items: Item[], c: College) => {
  * Agenda (upcoming classes)
  */
 const Home: FC = () => {
-    /*const [courses, setCourses] = useState<Course[]>([]);
-
-    useEffect(() => {
-        authenticatedFetch("/api/courses/direct?l=5")
-            .then(r => r.json())
-            .then(setCourses);
-    }, []);*/
-
     const coursesQuery = useQuery({queryKey: ["courses"], queryFn: fetchCourses});
     const itemsQuery = useQuery({queryKey: ["items"], queryFn: fetchItems});
     const collegesQuery = useQuery({queryKey: ["colleges"], queryFn: fetchColleges});
     const [open, setOpen] = useState(false);
     const [sessionColleges, setSessionColleges] = useState<string[]>(() => {
-        return JSON.parse(localStorage.getItem("session-colleges") || "[]");
+        const data = localStorage.getItem("session-colleges");
+        if (data !== null) return JSON.parse(data);
+        return [];
     });
 
     useEffect(() => {
@@ -102,13 +102,13 @@ const Home: FC = () => {
                                     </ListItemText>
                                 </ListItem>
                                 {coursesQuery.isSuccess && coursesQuery.data.filter(v => isToday(parseJSON(v.start)))
-                                    .map((c, i) =>
+                                    .map(c =>
                                         <ListItem sx={{ph: 2}} secondaryAction={
                                                                    <IconButton>
                                                                        <Icon
                                                                            icon="mdi:dots-vertical"/>
                                                                    </IconButton>
-                                                               } key={i}>
+                                                               } key={c.name}>
                                             <ListItemAvatar>
                                                 <Avatar>
                                                     <Icon icon={"healthicons:gynecology"} fontSize={"1.75rem"}/>
@@ -145,7 +145,8 @@ const Home: FC = () => {
                                                     <ListItemText primary={c.name}/>
                                                     {
                                                         itemsQuery.isSuccess &&
-                                                        <Box sx={{width: "100%", color: c.color, display: "flex", alignItems: "center", gap: 1}}>
+                                                        <Box sx={{width: "100%", color: c.color, display: "flex",
+                                                            alignItems: "center", gap: 1}}>
                                                             <Box sx={{flexGrow: 1}}>
                                                                 <LinearProgress
                                                                     variant="determinate"
@@ -154,7 +155,7 @@ const Home: FC = () => {
                                                                 />
                                                             </Box>
                                                             <Typography variant="caption">
-                                                                {getCollegeProgress(itemsQuery.data, c)[0].length} / {getCollegeProgress(itemsQuery.data, c)[1].length} ({Math.round(computeCollegeProgress(itemsQuery.data, c))}%)
+                                                                {getCompletionText(itemsQuery.data, c)}
                                                             </Typography>
                                                         </Box>
                                                     }
@@ -180,6 +181,7 @@ const Home: FC = () => {
                             <Typography variant={"h5"} sx={{m: 2}}>
                                 Activity Graph
                             </Typography>
+                            <ActivityHistory/>
                         </Paper>
                         <Paper>
                             <Typography variant={"h5"} sx={{m: 2}}>
