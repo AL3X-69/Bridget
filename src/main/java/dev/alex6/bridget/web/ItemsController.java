@@ -2,6 +2,7 @@ package dev.alex6.bridget.web;
 
 import dev.alex6.bridget.mongo.Item;
 import dev.alex6.bridget.mongo.ItemRepository;
+import dev.alex6.bridget.web.errors.BadRequestException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
@@ -57,9 +58,26 @@ public class ItemsController {
     public Mono<Item> markItemSeen(@PathVariable("n") int n, @RequestBody DateBody body) {
         LocalDate date = LocalDate.now();
         if (body != null && !body.date.isEmpty()) date = LocalDate.parse(body.date);
+
+        if (date.isAfter(LocalDate.now()))
+            return Mono.error(new BadRequestException("The date must be in the past or today"));
+
         return reactiveMongoTemplate.update(Item.class)
                 .matching(Criteria.where("number").is(n))
                 .apply(Update.update("seen", date))
+                .findAndModify();
+    }
+
+    @PatchMapping("/{n}/schedule")
+    public Mono<Item> scheduleItem(@PathVariable("n") int n, @RequestBody DateBody body) {
+        LocalDate date = LocalDate.parse(body.date);
+
+        if (date.isBefore(LocalDate.now()))
+            return Mono.error(new BadRequestException("The date must be in the future or today"));
+
+        return reactiveMongoTemplate.update(Item.class)
+                .matching(Criteria.where("number").is(n))
+                .apply(Update.update("scheduled_date", date))
                 .findAndModify();
     }
 

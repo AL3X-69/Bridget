@@ -16,6 +16,7 @@ public class Item {
     private String mainCollege;
     private List<String> linkedColleges;
     private LocalDate seen;
+    private LocalDate scheduledDate;
 
 
     public String getId() {
@@ -72,5 +73,13 @@ public class Item {
 
     public void setSeen(LocalDate seen) {
         this.seen = seen;
+    }
+
+    public LocalDate getScheduledDate() {
+        return scheduledDate;
+    }
+
+    public void setScheduledDate(LocalDate scheduledDate) {
+        this.scheduledDate = scheduledDate;
     }
 }

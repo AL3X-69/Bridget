@@ -120,6 +120,27 @@ const Home: FC = () => {
                                             />
                                         </ListItem>
                                     )}
+                                {itemsQuery.isSuccess && collegesQuery.isSuccess && itemsQuery.data
+                                    .filter(v => v.scheduled_date !== undefined && isToday(parseJSON(v.scheduled_date)))
+                                    .map(i =>
+                                        <ListItem sx={{ph: 2}} secondaryAction={
+                                                                   <IconButton>
+                                                                       <Icon
+                                                                           icon="mdi:dots-vertical"/>
+                                                                   </IconButton>
+                                                               } key={i.id}>
+                                            <ListItemAvatar>
+                                                <Avatar sx={{bgcolor: collegesQuery.data.find(c => c.id === i.main_college)?.color}}>
+                                                    <Icon icon={collegesQuery.data.find(c => c.id === i.main_college)?.icon || "mdi:file-document"}
+                                                          fontSize={"1.75rem"}/>
+                                                </Avatar>
+                                            </ListItemAvatar>
+                                            <ListItemText
+                                                primary={`Item ${i.number}`}
+                                                secondary={i.title}
+                                            />
+                                        </ListItem>
+                                    )}
                             </List>
                         </Paper>
                         <Paper sx={{position: "relative"}}>

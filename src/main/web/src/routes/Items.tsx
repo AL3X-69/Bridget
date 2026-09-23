@@ -1,7 +1,7 @@
 import {FC, useState, MouseEvent, Fragment} from "react";
 import {DataGrid, GridColDef} from "@mui/x-data-grid";
 import {useMutation, useQueries, useQueryClient} from "@tanstack/react-query";
-import {fetchItems, Item, setItemSeen, updateItemColleges} from "../api/items.ts";
+import {fetchItems, Item, scheduleItem, setItemSeen, updateItemColleges} from "../api/items.ts";
 import {Checkbox, Chip, ListItemIcon, ListItemText, Menu, MenuItem, PopoverPosition, Typography} from "@mui/material";
 import {Icon} from "@iconify/react/dist/iconify.js";
 import CollegesDialog from "../components/modals/CollegesDialog.tsx";
@@ -76,15 +76,16 @@ const Items: FC = () => {
     const [selectedRow, setSelectedRow] = useState<FullItem | null>(null);
     const [anchor, setAnchor] = useState<PopoverPosition>();
     const [cdOpen, setCdOpen] = useState<boolean>(false);
-    const [dateOpen, setDateOpen] = useState<boolean>(false);
+    const [dateOpen, setDateOpen] = useState<null | "schedule" | "seen">(null);
     const client = useQueryClient();
     const mutation = useMutation({
-        mutationFn: (variables: { n: number, date: Date }) =>
-            setItemSeen(variables.n, formatDate(variables.date, "yyyy-MM-dd")),
+        mutationFn: (variables: { n: number, date: Date }) =>  dateOpen === "seen"
+            ? setItemSeen(variables.n, formatDate(variables.date, "yyyy-MM-dd"))
+            : scheduleItem(variables.n, formatDate(variables.date, "yyyy-MM-dd")),
         onSuccess: data => {
             client.setQueryData(["items", data.number], data);
             client.invalidateQueries({queryKey: ["items"]}).then(() => {
-                setDateOpen(false);
+                setDateOpen(null);
                 setAnchor(undefined);
             });
         }
@@ -142,43 +143,53 @@ const Items: FC = () => {
                               sortModel: [{field: 'number', sort: 'asc'}],
                           },
                       }}/>
-            <Menu
-                open={anchor !== undefined}
-                onClose={handleClose}
-                anchorReference="anchorPosition"
-                anchorPosition={
-                    anchor
-                }
-                slotProps={{
-                    root: {
-                        onContextMenu: (event: MouseEvent) => {
-                            event.preventDefault();
-                            handleClose();
-                        },
-                    },
-                }}
-            >
-                <MenuItem onClick={() => setCdOpen(true)}>
-                    <ListItemIcon>
-                        <Icon icon={"mdi:bookshelf"}/>
-                    </ListItemIcon>
-                    <ListItemText>
-                        Gérer les collèges liés
-                    </ListItemText>
-                </MenuItem>
-                <MenuItem onClick={() => setDateOpen(true)}
-                          disabled={selectedRow != undefined && selectedRow.seen != undefined}>
-                    <ListItemIcon>
-                        <Icon icon={"mdi:check-all"}/>
-                    </ListItemIcon>
-                    <ListItemText>
-                        Marquer comme vu
-                    </ListItemText>
-                </MenuItem>
-            </Menu>
+
             {
                 selectedRow && (
                     <Fragment key={selectedRow.number}>
+                        <Menu
+                            open={anchor !== undefined}
+                            onClose={handleClose}
+                            anchorReference="anchorPosition"
+                            anchorPosition={
+                                anchor
+                            }
+                            slotProps={{
+                                root: {
+                                    onContextMenu: (event: MouseEvent) => {
+                                        event.preventDefault();
+                                        handleClose();
+                                    },
+                                },
+                            }}
+                        >
+                            <MenuItem onClick={() => setCdOpen(true)}>
+                                <ListItemIcon>
+                                    <Icon icon={"mdi:bookshelf"}/>
+                                </ListItemIcon>
+                                <ListItemText>
+                                    Gérer les collèges liés
+                                </ListItemText>
+                            </MenuItem>
+                            <MenuItem onClick={() => setDateOpen("seen")}
+                                      disabled={selectedRow.seen != undefined}>
+                                <ListItemIcon>
+                                    <Icon icon={"mdi:check-all"}/>
+                                </ListItemIcon>
+                                <ListItemText>
+                                    Marquer comme vu
+                                </ListItemText>
+                            </MenuItem>
+                            <MenuItem onClick={() => setDateOpen("schedule")}
+                                      disabled={selectedRow.seen != undefined}>
+                                <ListItemIcon>
+                                    <Icon icon={"mdi:calendar-edit"}/>
+                                </ListItemIcon>
+                                <ListItemText>
+                                    Programmer
+                                </ListItemText>
+                            </MenuItem>
+                        </Menu>
                         <CollegesDialog open={cdOpen}
                                         handleClose={() => {
                                             setCdOpen(false);
@@ -188,10 +199,12 @@ const Items: FC = () => {
                                         handleSubmit={itemCollegesMutation.mutate}
                                         initialSelection={selectedRow.linked_colleges.map(c => c.id)
                                             .filter(s => s != undefined)}/>
-                        <DateDialog query={"A quelle date le cours a t'il été vu ?"}
-                                    open={dateOpen}
+                        <DateDialog query={dateOpen == "seen"
+                            ? "A quelle date le cours a t'il été vu ?"
+                            : "Quand voulez vous programmer l'item ?"}
+                                    open={dateOpen !== null}
                                     processResult={d => mutation.mutate({n: selectedRow.number, date: d})}
-                                    handleClose={() => setDateOpen(false)}/>
+                                    handleClose={() => setDateOpen(null)}/>
                     </Fragment>
                 )
             }
