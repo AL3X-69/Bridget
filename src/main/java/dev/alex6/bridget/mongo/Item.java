@@ -17,7 +17,8 @@ public class Item {
     private List<String> linkedColleges;
     private LocalDate seen;
     private LocalDate scheduledDate;
-
+    private LocalDate nextReview;
+    private int reviewProfile;
 
     public String getId() {
         return id;
