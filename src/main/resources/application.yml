@@ -30,3 +30,4 @@ bridget:
     Autre: ❓
   session-start: 2025-08-20
   exam-date: 2025-10-28
+  token-duration: P1D

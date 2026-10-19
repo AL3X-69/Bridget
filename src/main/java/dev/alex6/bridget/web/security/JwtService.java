@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 import reactor.core.publisher.Mono;
 
 import javax.crypto.SecretKey;
+import java.time.Instant;
 import java.util.Date;
 
 @Service
@@ -32,7 +33,7 @@ public class JwtService {
                 .subject(subject)
                 .issuedAt(new Date())
                 .issuer(ISSUER)
-                .expiration(new Date(System.currentTimeMillis() + 3600 * 1000))
+                .expiration(Date.from(Instant.now().plus(configuration.getTokenDuration())))
                 .signWith(secretKey)
                 .compact();
     }

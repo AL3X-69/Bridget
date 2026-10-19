@@ -4,6 +4,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.NestedConfigurationProperty;
 import org.springframework.context.annotation.Configuration;
 
+import java.time.Duration;
 import java.time.LocalDate;
 import java.util.Map;
 
@@ -18,6 +19,7 @@ public class BridgetConfiguration {
     private Map<String, String> emotes;
     private LocalDate sessionStart;
     private LocalDate examDate;
+    private Duration tokenDuration;
     @NestedConfigurationProperty
     private DiscordConfiguration discord;
     @NestedConfigurationProperty
@@ -77,6 +79,14 @@ public class BridgetConfiguration {
 
     public void setExamDate(LocalDate examDate) {
         this.examDate = examDate;
+    }
+
+    public Duration getTokenDuration() {
+        return tokenDuration;
+    }
+
+    public void setTokenDuration(Duration tokenDuration) {
+        this.tokenDuration = tokenDuration;
     }
 
     public DiscordConfiguration getDiscord() {
