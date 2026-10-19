@@ -2,7 +2,6 @@ bridget:
   ade-url: https://edt.univ-lyon1.fr/jsp/custom/modules/plannings/anonymous_cal.jsp?resources=54606&projectId=1&calType=ical&firstDate=2026-08-23&lastDate=2027-08-01
   ade-enabled: false
   notion:
-    api-key: secret_j0CpjXm5shiLp21TYhXjc0OncIiTlR80yqiD9c9XNk8
     db: 0aa9d7ff-30e4-43db-bb64-87acd02fe7c0
     courses:
       AFGSU: 1ed49e73d7a04ccabfee267350e9a7b6
