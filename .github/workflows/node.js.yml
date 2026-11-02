@@ -23,7 +23,7 @@ jobs:
         with:
           node-version: 24.x
           cache: yarn
-          cache-dependency-path: yarn.lock
+          cache-dependency-path: /src/main/web/yarn.lock
       - name: Install dependencies
         run: yarn install --immutable
       - name: Build
