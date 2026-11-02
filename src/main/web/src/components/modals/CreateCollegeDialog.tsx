@@ -22,7 +22,8 @@ const CreateCollegeDialog: FC<CreateCollegeDialogProps> = ({open, handleClose}) 
         keywords: [],
         name: "",
         icon: "",
-        emoji: ""
+        emoji: "",
+        current: false
     });
     const mutation = useMutation({
         mutationFn: addCollege,
