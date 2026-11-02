@@ -10,9 +10,8 @@ import {
     ListItemAvatar, ListItemText,
     Skeleton
 } from "@mui/material";
-import {useQuery} from "@tanstack/react-query";
 import {Icon} from "@iconify/react/dist/iconify.js";
-import {College, fetchColleges} from "../../api/colleges.ts";
+import {College, useColleges} from "../../api/colleges.ts";
 import CreateCollegeDialog from "./CreateCollegeDialog.tsx";
 
 interface CollegesDialogProps {
@@ -24,7 +23,7 @@ interface CollegesDialogProps {
 }
 
 const CollegesDialog: FC<CollegesDialogProps> = ({open, handleClose, allowCreation, handleSubmit, initialSelection}) => {
-    const query = useQuery({queryKey: ["colleges"], queryFn: fetchColleges});
+    const query = useColleges();
     const [cdOpen, setCdOpen] = useState(false);
     const [selectedColleges, setSelectedColleges] = useState<string[]>(initialSelection || []);
     const [working, setWorking] = useState(false);

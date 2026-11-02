@@ -10,6 +10,7 @@ import { createBrowserRouter, redirect, RouterProvider } from "react-router";
 import {checkAuth, requireAuth} from "./auth/auth.ts";
 import DataOutlet from "./components/DataOutlet.tsx";
 import Items from "./routes/Items.tsx";
+import Scheduler from "./routes/Scheduler.tsx";
 
 const router = createBrowserRouter([
     {
@@ -28,6 +29,10 @@ const router = createBrowserRouter([
             {
                 path: "/items",
                 element: <Items/>
+            },
+            {
+                path: "/scheduler",
+                element: <Scheduler/>
             }
         ],
     },

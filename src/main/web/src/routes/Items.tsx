@@ -1,14 +1,13 @@
-import {FC, useState, MouseEvent, Fragment} from "react";
+import {FC, useState, MouseEvent} from "react";
 import {DataGrid, GridColDef} from "@mui/x-data-grid";
-import {useMutation, useQueries, useQueryClient} from "@tanstack/react-query";
-import {fetchItems, Item, setItemSeen, updateItemColleges} from "../api/items.ts";
-import {Checkbox, Chip, ListItemIcon, ListItemText, Menu, MenuItem, PopoverPosition, Typography} from "@mui/material";
-import {Icon} from "@iconify/react/dist/iconify.js";
-import CollegesDialog from "../components/modals/CollegesDialog.tsx";
-import {College, fetchColleges} from "../api/colleges.ts";
+import {useQueries} from "@tanstack/react-query";
+import {Item, itemsQuery} from "../api/items.ts";
+import {Checkbox, Chip, PopoverPosition, Typography} from "@mui/material";
+import {College, collegesQuery} from "../api/colleges.ts";
 import "./Items.scss";
-import {formatDate, parse} from "date-fns";
-import DateDialog from "../components/modals/DateDialog.tsx";
+import {formatDate} from "date-fns";
+import {parseDate} from "../utils/dates.ts";
+import ItemMenu from "../components/ItemMenu.tsx";
 
 interface FullItem extends Omit<Item, "linked_colleges" | "main_college"> {
     linked_colleges: College[];
@@ -45,18 +44,25 @@ const COLUMNS: GridColDef[] = [
             <Checkbox checked={params.value !== undefined} disabled/>
             {
                 params.value && <Typography variant="caption">
-                    Vu le {formatDate(parse(params.value, "yyyy-MM-dd", new Date()), "dd/MM/yy")}
+                    Vu le {formatDate(parseDate(params.value), "dd/MM/yy")}
                 </Typography>
             }
         </>)
     }
 ];
 
+const simplifyItem = (fi: FullItem): Item => ({
+    ...fi,
+    main_college: fi.main_college?.id,
+    linked_colleges: fi.linked_colleges.map(c => c.id).filter(c => c !== undefined)
+});
+
+
 const Items: FC = () => {
     const items = useQueries({
         queries: [
-            {queryFn: fetchItems, queryKey: ["items"]},
-            {queryFn: fetchColleges, queryKey: ["colleges"]}
+            itemsQuery,
+            collegesQuery
         ],
         combine: ([itemsQuery, collegesQuery]) => {
             const items = itemsQuery.data;
@@ -75,30 +81,6 @@ const Items: FC = () => {
     });
     const [selectedRow, setSelectedRow] = useState<FullItem | null>(null);
     const [anchor, setAnchor] = useState<PopoverPosition>();
-    const [cdOpen, setCdOpen] = useState<boolean>(false);
-    const [dateOpen, setDateOpen] = useState<boolean>(false);
-    const client = useQueryClient();
-    const mutation = useMutation({
-        mutationFn: (variables: { n: number, date: Date }) =>
-            setItemSeen(variables.n, formatDate(variables.date, "yyyy-MM-dd")),
-        onSuccess: data => {
-            client.setQueryData(["items", data.number], data);
-            client.invalidateQueries({queryKey: ["items"]}).then(() => {
-                setDateOpen(false);
-                setAnchor(undefined);
-            });
-        }
-    });
-    const itemCollegesMutation = useMutation({
-        mutationFn: (colleges: string[]) => updateItemColleges(colleges, selectedRow!.number),
-        onSuccess: item => {
-            client.setQueryData(["items", item.number], item);
-            client.invalidateQueries({queryKey: ["items"]}).then(() => {
-                setCdOpen(false);
-                setAnchor(undefined);
-            });
-        }
-    });
 
     const handleContextMenu = (event: MouseEvent) => {
         event.preventDefault();
@@ -124,6 +106,7 @@ const Items: FC = () => {
         <p>Loading...</p>
     );
 
+    // TODO: add buttons for difficulty on seen modal
     return (
         <div style={{width: "100%"}}>
             <DataGrid columns={COLUMNS}
@@ -142,60 +125,9 @@ const Items: FC = () => {
                               sortModel: [{field: 'number', sort: 'asc'}],
                           },
                       }}/>
-            <Menu
-                open={anchor !== undefined}
-                onClose={handleClose}
-                anchorReference="anchorPosition"
-                anchorPosition={
-                    anchor
-                }
-                slotProps={{
-                    root: {
-                        onContextMenu: (event: MouseEvent) => {
-                            event.preventDefault();
-                            handleClose();
-                        },
-                    },
-                }}
-            >
-                <MenuItem onClick={() => setCdOpen(true)}>
-                    <ListItemIcon>
-                        <Icon icon={"mdi:bookshelf"}/>
-                    </ListItemIcon>
-                    <ListItemText>
-                        Gérer les collèges liés
-                    </ListItemText>
-                </MenuItem>
-                <MenuItem onClick={() => setDateOpen(true)}
-                          disabled={selectedRow != undefined && selectedRow.seen != undefined}>
-                    <ListItemIcon>
-                        <Icon icon={"mdi:check-all"}/>
-                    </ListItemIcon>
-                    <ListItemText>
-                        Marquer comme vu
-                    </ListItemText>
-                </MenuItem>
-            </Menu>
             {
-                selectedRow && (
-                    <Fragment key={selectedRow.number}>
-                        <CollegesDialog open={cdOpen}
-                                        handleClose={() => {
-                                            setCdOpen(false);
-                                            setAnchor(undefined);
-                                        }}
-                                        allowCreation={true}
-                                        handleSubmit={itemCollegesMutation.mutate}
-                                        initialSelection={selectedRow.linked_colleges.map(c => c.id)
-                                            .filter(s => s != undefined)}/>
-                        <DateDialog query={"A quelle date le cours a t'il été vu ?"}
-                                    open={dateOpen}
-                                    processResult={d => mutation.mutate({n: selectedRow.number, date: d})}
-                                    handleClose={() => setDateOpen(false)}/>
-                    </Fragment>
-                )
+                selectedRow && <ItemMenu item={simplifyItem(selectedRow)} anchor={anchor} handleClose={handleClose}/>
             }
-
         </div>
     );
 };

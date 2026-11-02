@@ -17,6 +17,7 @@ public class College {
     private String icon;
     private String page;
     private List<String> keywords;
+    private boolean current;
 
     public College() {}
 
@@ -84,6 +85,14 @@ public class College {
 
     public void setKeywords(List<String> keywords) {
         this.keywords = keywords;
+    }
+
+    public boolean isCurrent() {
+        return current;
+    }
+
+    public void setCurrent(boolean current) {
+        this.current = current;
     }
 
     @Transient
