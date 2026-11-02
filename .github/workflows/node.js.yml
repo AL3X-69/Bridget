@@ -11,14 +11,15 @@ jobs:
   build:
     name: Test
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./src/main/web
     steps:
       - uses: actions/checkout@v3
-      
       - name: Set Node.js 24.x
         uses: actions/setup-node@v3
         with:
           node-version: 24.x
-
       - name: Run install
         uses: borales/actions-yarn@v4
         with:
