@@ -18,7 +18,7 @@ public class Item {
     private LocalDate seen;
     private LocalDate scheduledDate;
     private LocalDate nextReview;
-    private int reviewProfile;
+    private Difficulty difficulty;
 
     public String getId() {
         return id;
@@ -82,5 +82,36 @@ public class Item {
 
     public void setScheduledDate(LocalDate scheduledDate) {
         this.scheduledDate = scheduledDate;
+    }
+
+    public LocalDate getNextReview() {
+        return nextReview;
+    }
+
+    public void setNextReview(LocalDate nextReview) {
+        this.nextReview = nextReview;
+    }
+
+    public Difficulty getDifficulty() {
+        return difficulty;
+    }
+
+    public void setDifficulty(Difficulty difficulty) {
+        this.difficulty = difficulty;
+    }
+
+    public enum Difficulty {
+        EASY(7),
+        NORMAL(3),
+        HARD(1);
+        private final int initialInterval;
+
+        Difficulty(int initialInterval) {
+            this.initialInterval = initialInterval;
+        }
+
+        public int getInitialInterval() {
+            return initialInterval;
+        }
     }
 }

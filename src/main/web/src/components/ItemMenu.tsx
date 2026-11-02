@@ -1,0 +1,105 @@
+import {ListItemIcon, ListItemText, Menu, MenuItem, PopoverPosition} from "@mui/material";
+import {Icon} from "@iconify/react/dist/iconify.js";
+import CollegesDialog from "./modals/CollegesDialog";
+import DateDialog from "./modals/DateDialog.tsx";
+import {FC, useState, MouseEvent} from "react";
+import {Item, scheduleItem, setItemSeen, updateItemColleges} from "../api/items.ts";
+import {useMutation, useQueryClient} from "@tanstack/react-query";
+import {formatDate} from "date-fns";
+
+interface ItemMenuProps {
+    item: Item,
+    anchor: PopoverPosition | undefined,
+    handleClose: () => void,
+
+}
+
+const ItemMenu: FC<ItemMenuProps> = ({item, anchor, handleClose}) => {
+    const [dateOpen, setDateOpen] = useState<null | "schedule" | "seen">(null);
+    const client = useQueryClient();
+    const [cdOpen, setCdOpen] = useState<boolean>(false);
+    const mutation = useMutation({
+        mutationFn: (variables: { n: number, date: Date }) =>  dateOpen === "seen"
+            ? setItemSeen(variables.n, formatDate(variables.date, "yyyy-MM-dd"))
+            : scheduleItem(variables.n, formatDate(variables.date, "yyyy-MM-dd")),
+        onSuccess: data => {
+            client.setQueryData(["items", data.number], data);
+            client.invalidateQueries({queryKey: ["items"]}).then(() => {
+                setDateOpen(null);
+                handleClose();
+            });
+        }
+    });
+    const itemCollegesMutation = useMutation({
+        mutationFn: (colleges: string[]) => updateItemColleges(colleges, item.number),
+        onSuccess: item => {
+            client.setQueryData(["items", item.number], item);
+            client.invalidateQueries({queryKey: ["items"]}).then(() => {
+                setCdOpen(false);
+                handleClose();
+            });
+        }
+    });
+
+    return (
+        <>
+            <Menu
+                open={anchor !== undefined}
+                onClose={handleClose}
+                anchorReference="anchorPosition"
+                anchorPosition={anchor}
+                slotProps={{
+                    root: {
+                        onContextMenu: (event: MouseEvent) => {
+                            event.preventDefault();
+                            handleClose();
+                        },
+                    },
+                }}
+            >
+                <MenuItem onClick={() => setCdOpen(true)}>
+                    <ListItemIcon>
+                        <Icon icon={"mdi:bookshelf"}/>
+                    </ListItemIcon>
+                    <ListItemText>
+                        Gérer les collèges liés
+                    </ListItemText>
+                </MenuItem>
+                <MenuItem onClick={() => setDateOpen("seen")}
+                          disabled={item.seen != undefined}>
+                    <ListItemIcon>
+                        <Icon icon={"mdi:check-all"}/>
+                    </ListItemIcon>
+                    <ListItemText>
+                        Marquer comme vu
+                    </ListItemText>
+                </MenuItem>
+                <MenuItem onClick={() => setDateOpen("schedule")}
+                          disabled={item.seen != undefined}>
+                    <ListItemIcon>
+                        <Icon icon={"mdi:calendar-edit"}/>
+                    </ListItemIcon>
+                    <ListItemText>
+                        Programmer
+                    </ListItemText>
+                </MenuItem>
+            </Menu>
+            <CollegesDialog open={cdOpen}
+                            handleClose={() => {
+                                setCdOpen(false);
+                                handleClose();
+                            }}
+                            allowCreation={true}
+                            handleSubmit={itemCollegesMutation.mutate}
+                            initialSelection={item.linked_colleges || []}/>
+            <DateDialog query={dateOpen == "seen"
+                ? "A quelle date le cours a t'il été vu ?"
+                : "Quand voulez vous programmer l'item ?"}
+                        open={dateOpen !== null}
+                        processResult={d => mutation.mutate({n: item.number, date: d})}
+                        handleClose={() => setDateOpen(null)}/>
+        </>
+    );
+};
+
+export default ItemMenu;

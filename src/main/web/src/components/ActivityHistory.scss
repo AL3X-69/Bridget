@@ -1,14 +1,27 @@
 .activity-history {
-    display: grid;
-    grid-gap: 2px;
-    margin: 0 16px 16px;
-    grid-template-columns: repeat(54, 10px);
-    grid-template-rows: repeat(8, 10px);
+  display: grid;
+  grid-gap: 2px;
+  margin: 0 16px 16px;
+  grid-template-columns: repeat(54, 10px);
+  grid-template-rows: repeat(8, 10px);
 }
 
 .activity-history-day {
-    width: 10px;
-    height: 10px;
-    border-radius: 1px;
-    font-size: 6pt;
+  width: 10px;
+  height: 10px;
+  border-radius: 1px;
+  font-size: 6pt;
+}
+
+.activity-history-day--hidden {
+  visibility: hidden;
+}
+
+.activity-history-day--empty {
+  background-color: rgba(128, 128, 128, 0.15);
+}
+
+.activity-history-label {
+  font-size: 0.7rem;
+  opacity: 0.7;
 }

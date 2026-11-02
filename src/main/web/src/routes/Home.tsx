@@ -1,4 +1,4 @@
-import {FC, useEffect, useState} from "react";
+import {FC, useState} from "react";
 import "./Home.scss";
 import {
     Paper,
@@ -14,15 +14,15 @@ import {
 } from "@mui/material";
 import bridget from "../assets/bridget-guilty-gear.gif";
 import {Icon} from "@iconify/react/dist/iconify.js";
-import {format, isToday, parseJSON} from "date-fns";
+import {differenceInDays, format, isToday, parseJSON} from "date-fns";
 import {fr} from "date-fns/locale/fr";
-import {useQuery} from "@tanstack/react-query";
-import {Course, fetchCourses} from "../api/courses.ts";
-import {College, fetchColleges} from "../api/colleges.ts";
-import CollegesDialog from "../components/modals/CollegesDialog.tsx";
+import {Course, useCourses} from "../api/courses.ts";
+import {College, useColleges} from "../api/colleges.ts";
 import {Box} from "@mui/system";
-import {fetchItems, Item} from "../api/items.ts";
+import {Item, useItems} from "../api/items.ts";
 import ActivityHistory from "../components/ActivityHistory.tsx";
+import {parseDate} from "../utils/dates.ts";
+import {useTodayReviews} from "../api/reviews.ts";
 
 const formatDate = (c: Course) => {
     const start = parseJSON(c.start);
@@ -51,6 +51,37 @@ const getCompletionText = (items: Item[], c: College) => {
     return `${seen.length} / ${full.length} (${Math.round(computeCollegeProgress(items, c))}%)`;
 };
 
+const ReviewListItem: FC<{item: Item, colleges: College[]}> = ({item, colleges}) => {
+    const [today] = useState(() => new Date());
+
+    if (item.next_review == null || item.seen == null) return null;
+
+    const reviewDate = parseDate(item.next_review);
+    const j = differenceInDays(reviewDate, parseDate(item.seen));
+
+    const subtitle = isToday(reviewDate) ? "" : `RETARD DE ${differenceInDays(today, reviewDate)} JOURS | `;
+
+    return (
+        <ListItem sx={{ph: 2}} secondaryAction={
+                                   <IconButton>
+                                       <Icon
+                                           icon="mdi:dots-vertical"/>
+                                   </IconButton>
+                               }>
+            <ListItemAvatar>
+                <Avatar sx={{bgcolor: colleges.find(c => c.id === item.main_college)?.color}}>
+                    <Icon icon={colleges.find(c => c.id === item.main_college)?.icon || "mdi:file-document"}
+                          fontSize={"1.75rem"}/>
+                </Avatar>
+            </ListItemAvatar>
+            <ListItemText
+                primary={`Révision J+${j} : Item ${item.number}`}
+                secondary={subtitle + item.title}
+            />
+        </ListItem>
+    );
+};
+
 /*
  * Home Page widgets :
  * Bridget Tamagotchi status (yay)
@@ -59,19 +90,10 @@ const getCompletionText = (items: Item[], c: College) => {
  * Agenda (upcoming classes)
  */
 const Home: FC = () => {
-    const coursesQuery = useQuery({queryKey: ["courses"], queryFn: fetchCourses});
-    const itemsQuery = useQuery({queryKey: ["items"], queryFn: fetchItems});
-    const collegesQuery = useQuery({queryKey: ["colleges"], queryFn: fetchColleges});
-    const [open, setOpen] = useState(false);
-    const [sessionColleges, setSessionColleges] = useState<string[]>(() => {
-        const data = localStorage.getItem("session-colleges");
-        if (data !== null) return JSON.parse(data);
-        return [];
-    });
-
-    useEffect(() => {
-        localStorage.setItem("session-colleges", JSON.stringify(sessionColleges));
-    }, [sessionColleges]);
+    const coursesQuery =  useCourses();
+    const itemsQuery = useItems();
+    const collegesQuery = useColleges();
+    const reviewsQuery = useTodayReviews();
 
     return (
         <main id="home">
@@ -141,20 +163,18 @@ const Home: FC = () => {
                                             />
                                         </ListItem>
                                     )}
+                                {reviewsQuery.isSuccess && collegesQuery.isSuccess && reviewsQuery.data.map(i =>
+                                    <ReviewListItem key={"review_" + i.id} item={i} colleges={collegesQuery.data}/>)}
                             </List>
                         </Paper>
                         <Paper sx={{position: "relative"}}>
-                            <IconButton sx={{position: "absolute", top: 8, right: 8}} onClick={() => setOpen(true)}>
-                                <Icon icon={"mdi:cog"}/>
-                            </IconButton>
                             <Typography variant={"h5"} sx={{m: 2, mb: 0}}>
                                 Collèges du semestre
                             </Typography>
                             <List>
                                 {
-                                    collegesQuery.isSuccess ? sessionColleges
-                                        .map(id => collegesQuery.data.find(c => c.id === id))
-                                        .filter(item => item !== undefined)
+                                    collegesQuery.isSuccess ? collegesQuery.data
+                                        .filter(c => c.current)
                                         .map(c => (
                                             <ListItem key={c.id}>
                                                 <ListItemAvatar>
@@ -185,13 +205,6 @@ const Home: FC = () => {
                                         )) : collegesQuery.isPending ? <Skeleton height={100}/>
                                         : <p style={{color: "red"}}>Failed to load colleges</p>
                                 }
-                                <CollegesDialog open={open} handleClose={() => setOpen(false)}
-                                                key={`${open}`}
-                                                handleSubmit={colleges => {
-                                                    setSessionColleges(colleges);
-                                                    setOpen(false);
-                                                }}
-                                                initialSelection={sessionColleges}/>
                             </List>
                         </Paper>
                     </Stack>

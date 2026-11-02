@@ -1,0 +1,222 @@
+import {FC, useState} from "react";
+import {
+    Button,
+    ButtonGroup,
+    Checkbox,
+    Chip,
+    FormControlLabel,
+    FormGroup,
+    Grid,
+    Paper, PopoverPosition,
+    Stack,
+    Typography
+} from "@mui/material";
+import {Icon} from "@iconify/react/dist/iconify.js";
+import {
+    addDays,
+    compareAsc,
+    differenceInDays,
+    format,
+    formatDate,
+    isBefore,
+    isToday,
+    startOfDay,
+    startOfWeek
+} from "date-fns";
+import {range} from "../utils/arrays.ts";
+import {fr} from "date-fns/locale/fr";
+import {Item, scheduleItem, useItems} from "../api/items.ts";
+import {sameDay} from "../utils/dates.ts";
+import {College, useColleges} from "../api/colleges.ts";
+import ItemSearchDialog from "../components/modals/ItemSearchDialog.tsx";
+import {useMutation, useQueryClient} from "@tanstack/react-query";
+import "./Scheduler.scss";
+import {wrapText} from "../utils/text.ts";
+import {getTextColor, hexToRgba} from "../utils/style.ts";
+import ItemMenu from "../components/ItemMenu.tsx";
+
+const ItemPaper: FC<{ item: Item, colleges: College[], hint?: string }> = ({item, colleges, hint}) => {
+    const mc = colleges.find(c => c.id === item.main_college);
+    const [anchor, setAnchor] = useState<PopoverPosition | null>(null);
+    if (mc === undefined) return null;
+
+    // TODO: impl review mode for item menu
+    return (
+        <Paper sx={{bgcolor: mc.color, padding: 1, display: "flex", flexDirection: "column"}} onContextMenu={e => {
+            e.preventDefault();
+            setAnchor({
+                left: e.clientX - 2,
+                top: e.clientY - 4
+            });
+        }}>
+            <Typography sx={{color: getTextColor(mc.color)}}>
+                {`Item ${item.number} - ${wrapText(item.title, 100)}`}
+            </Typography>
+            {
+                hint && <Typography variant={"caption"} color={"error"}>
+                    {hint}
+                </Typography>
+            }
+            <Typography variant={"caption"} sx={{color: hexToRgba(getTextColor(mc.color), 0.75), fontStyle: "italic"}}>
+                {mc.name}
+            </Typography>
+            {anchor && <ItemMenu item={item} anchor={anchor} handleClose={() => setAnchor(null)}/>}
+        </Paper>
+    );
+};
+
+const hasNextReview = (i: Item): i is Item & { next_review: string } => i.next_review !== undefined;
+
+interface SchedulerOptions {
+    includeLate: boolean
+}
+
+const Scheduler: FC = () => {
+    const [today] = useState(() => startOfDay(new Date()));
+    const [offset, setOffset] = useState(0);
+    const wkStart = addDays(startOfWeek(today, {locale: fr}), 7 * offset);
+    const [selectedDate, setSelectedDate] = useState<Date | null>(null);
+    const itemsQuery = useItems();
+    const collegesQuery = useColleges();
+    const client = useQueryClient();
+    const mutation = useMutation({
+        mutationFn: (variables: {
+            n: number,
+            d: Date
+        }) => scheduleItem(variables.n, formatDate(variables.d, "yyyy-MM-dd")),
+        onSuccess: data => {
+            client.setQueryData(["items", data.number], data);
+            client.invalidateQueries({queryKey: ["items"]}).then();
+        }
+    });
+    const [options, setOptions] = useState<SchedulerOptions>({
+        includeLate: true
+    });
+
+    if (itemsQuery.isPending || collegesQuery.isLoading) return (<p>Loading...</p>);
+
+    if (!itemsQuery.isSuccess || !collegesQuery.isSuccess) return (<p color={"red"}>Error: cannot load data</p>);
+
+    const items = itemsQuery.data;
+    const colleges = collegesQuery.data;
+    const awaitingFilter = (i: Item) => i.scheduled_date == undefined
+        && i.seen == undefined
+        && colleges.find(c => c.id === i.main_college)?.current === true;
+
+    return (
+        <>
+            <Stack direction={"row"} spacing={2}>
+                <Typography color={"error"}>
+                    {items.filter(awaitingFilter).length} items waiting to be scheduled
+                    <br/>
+                    {differenceInDays(today, new Date(2026, 1, 26))} days left until final exam
+                </Typography>
+                <ButtonGroup variant="contained" aria-label="Basic button group">
+                    <Button disabled={offset === 0} onClick={() => setOffset(offset - 1)}>
+                        <Icon icon={"mdi-chevron-left"}/>
+                    </Button>
+                    <Button disabled={offset === 0} onClick={() => setOffset(0)}>This week</Button>
+                    <Button onClick={() => setOffset(offset + 1)}>
+                        <Icon icon={"mdi-chevron-right"}/>
+                    </Button>
+                </ButtonGroup>
+                <FormGroup>
+                    <FormControlLabel control={
+                                           <Checkbox checked={options.includeLate}
+                                                     onChange={(e) => setOptions({
+                                                         ...options,
+                                                         includeLate: e.target.checked
+                                                     })}/>
+                                      } label="Include late reviews"/>
+                </FormGroup>
+            </Stack>
+            <Grid container columns={15} sx={{
+                '--Grid-borderWidth': '1px',
+                borderTop: 'var(--Grid-borderWidth) solid',
+                borderLeft: 'var(--Grid-borderWidth) solid',
+                borderColor: 'divider',
+                '& > div': {
+                    borderRight: 'var(--Grid-borderWidth) solid',
+                    borderBottom: 'var(--Grid-borderWidth) solid',
+                    borderColor: 'divider',
+                    padding: 1
+                },
+                width: "100%",
+                mt: 2
+            }}>
+                <Grid size={1}/>
+                {range(7).map(i => addDays(wkStart, i)).map(d => (
+                    <Grid size={2} key={d.toString()} sx={{position: "relative"}}>
+                        {
+                            isToday(d) && <Chip color={"error"}
+                                                label={"TODAY"}
+                                                size={"small"}
+                                                sx={{
+                                                    fontWeight: 700,
+                                                    fontSize: 10,
+                                                    position: "absolute",
+                                                    right: 5,
+                                                    "& > .MuiChip-icon": {fontSize: 12}
+                                                }}
+                                                icon={<Icon icon={"mdi:record"} className={"blinking"}/>}/>
+                        }
+                        <Typography variant={"h5"}>
+                            {format(d, "iii", {locale: fr})}
+                        </Typography>
+                        <Typography variant={"h3"}>
+                            {format(d, "dd")}
+                        </Typography>
+                        <Typography variant={"h6"} color={"textDisabled"}>
+                            {format(d, "LLL", {locale: fr})}
+                        </Typography>
+                    </Grid>
+                ))}
+                <Grid size={1}>
+                    Items en première lecture
+                </Grid>
+                {range(7).map(i => addDays(wkStart, i)).map(d => (
+                    <Grid size={2} key={d.toString()} sx={{gap: 1, display: "flex", flexDirection: "column"}}>
+                        {items.filter(i => i.scheduled_date != null && sameDay(i.scheduled_date, d))
+                            .map(i => <ItemPaper item={i} colleges={colleges} key={i.id}/>)}
+                        {!isBefore(d, today) && <>
+                            <Paper component={Button} variant={"outlined"} sx={{
+                                bgcolor: "transparent",
+                                color: "gray",
+                                borderStyle: "dashed",
+                                width: "100%",
+                                fontSize: "8pt",
+                            }} onClick={() => setSelectedDate(d)}>
+                                Schedule item
+                            </Paper>
+                        </>}
+                    </Grid>
+                ))}
+                <Grid size={1}>
+                    Items en révision
+                </Grid>
+                {range(7).map(i => addDays(wkStart, i)).map(d => (
+                    <Grid size={2} key={d.toString()} sx={{gap: 1, display: "flex", flexDirection: "column"}}>
+                        {items.filter(i => i.next_review && sameDay(i.next_review, d))
+                            .map(i => <ItemPaper item={i} colleges={colleges} key={i.id}/>)}
+                        {
+                            isToday(d) && options.includeLate && items.filter(hasNextReview)
+                                .filter(i =>  isBefore(i.next_review, today))
+                                .sort((a, b) => compareAsc(a.next_review, b.next_review))
+                                .map(i => <ItemPaper item={i} colleges={colleges} key={i.id} hint={`Retard de ${differenceInDays(today, i.next_review)} jours`}/>)
+                        }
+                    </Grid>
+                ))}
+            </Grid>
+            <ItemSearchDialog open={selectedDate !== null} handleClose={() => setSelectedDate(null)}
+                              handleSubmit={(i) => {
+                                  console.log(selectedDate);
+                                  if (selectedDate === null) return;
+                                  mutation.mutate({n: i.number, d: selectedDate});
+                                  setSelectedDate(null);
+                              }}
+                              filter={awaitingFilter}/>
+        </>
+    );
+};
+
+export default Scheduler;

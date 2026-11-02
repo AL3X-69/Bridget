@@ -55,21 +55,25 @@ public class ItemsController {
     }
 
     @PatchMapping("/{n}/seen")
-    public Mono<Item> markItemSeen(@PathVariable("n") int n, @RequestBody DateBody body) {
+    public Mono<Item> markItemSeen(@PathVariable("n") int n, @RequestBody SeenPatchBody body) {
         LocalDate date = LocalDate.now();
-        if (body != null && !body.date.isEmpty()) date = LocalDate.parse(body.date);
+        Item.Difficulty difficulty = Item.Difficulty.valueOf(body.difficulty);
 
+        if (!body.date.isEmpty()) date = LocalDate.parse(body.date);
         if (date.isAfter(LocalDate.now()))
             return Mono.error(new BadRequestException("The date must be in the past or today"));
 
+        LocalDate nextReview = LocalDate.now().plusDays(difficulty.getInitialInterval());
+
         return reactiveMongoTemplate.update(Item.class)
                 .matching(Criteria.where("number").is(n))
-                .apply(Update.update("seen", date))
+                .apply(Update.update("seen", date).set("difficulty", difficulty).set("next_review", nextReview))
                 .findAndModify();
     }
 
+
     @PatchMapping("/{n}/schedule")
-    public Mono<Item> scheduleItem(@PathVariable("n") int n, @RequestBody DateBody body) {
+    public Mono<Item> scheduleItem(@PathVariable("n") int n, @RequestBody SeenPatchBody body) {
         LocalDate date = LocalDate.parse(body.date);
 
         if (date.isBefore(LocalDate.now()))
@@ -77,7 +81,7 @@ public class ItemsController {
 
         return reactiveMongoTemplate.update(Item.class)
                 .matching(Criteria.where("number").is(n))
-                .apply(Update.update("scheduled_date", date))
+                .apply(Update.update("scheduledDate", date))
                 .findAndModify();
     }
 
@@ -112,7 +116,7 @@ public class ItemsController {
                 .subscribe();
     }
 
-    public record DateBody(String date) {}
+    public record SeenPatchBody(String date, String difficulty) {}
 
     private static class CsvItem {
         private int id;

@@ -1,4 +1,5 @@
 import {get} from "./api.ts";
+import {useQuery} from "@tanstack/react-query";
 
 export interface Course {
     name: string;
@@ -7,4 +8,4 @@ export interface Course {
     end: string;
 }
 
-export const fetchCourses = () => get<Course[]>("/api/courses/direct");
+export const useCourses = () => useQuery({queryKey: ["courses"], queryFn:() => get<Course[]>("/api/courses/direct")});

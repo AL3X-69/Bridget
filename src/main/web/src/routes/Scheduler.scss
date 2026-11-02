@@ -1,0 +1,12 @@
+.blinking {
+  animation: blinking ease-in-out 1s alternate infinite;
+}
+
+@keyframes blinking {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
