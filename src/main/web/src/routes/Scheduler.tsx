@@ -109,7 +109,7 @@ const Scheduler: FC = () => {
                 <Typography color={"error"}>
                     {items.filter(awaitingFilter).length} items waiting to be scheduled
                     <br/>
-                    {differenceInDays(today, new Date(2026, 1, 26))} days left until final exam
+                    {differenceInDays(new Date(2027, 1, 26), today)} days left until final exam
                 </Typography>
                 <ButtonGroup variant="contained" aria-label="Basic button group">
                     <Button disabled={offset === 0} onClick={() => setOffset(offset - 1)}>
