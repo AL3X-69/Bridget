@@ -1,6 +1,6 @@
 package dev.alex6.bridget.mongo;
 
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.Strings;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.annotation.Transient;
 import org.springframework.data.mongodb.core.mapping.Document;
@@ -90,7 +90,7 @@ public class Subject {
     public boolean isMatchingWithTitle(String title) {
         for (String keyword : keywords) {
             if (keyword.isEmpty()) continue;
-            if (StringUtils.containsIgnoreCase(title, keyword)) return true;
+            if (Strings.CI.contains(title, keyword)) return true;
         }
         return false;
     }

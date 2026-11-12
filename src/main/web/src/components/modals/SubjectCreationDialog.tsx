@@ -1,4 +1,4 @@
-import {FC, useState} from "react";
+import {type FC, useState} from "react";
 import {Button, Dialog, DialogActions, DialogContent, DialogTitle, TextField} from "@mui/material";
 import type {Subject} from "../../types/data.ts";
 

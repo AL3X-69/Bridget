@@ -1,7 +1,7 @@
 import bridget from "../assets/bridget-guilty-gear.gif";
 import {login} from "../auth/auth.ts";
 import {Alert, Button, Stack, TextField} from "@mui/material";
-import {SubmitEventHandler, useState} from "react";
+import {type SubmitEventHandler, useState} from "react";
 import {useNavigate} from "react-router";
 import "./Login.scss";
 

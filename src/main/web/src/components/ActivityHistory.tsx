@@ -1,4 +1,4 @@
-import {FC, Fragment, useMemo, useState} from "react";
+import {type FC, Fragment, useMemo, useState} from "react";
 import {addDays, eachWeekOfInterval, format, isAfter, isBefore, startOfDay} from "date-fns";
 import {fr} from "date-fns/locale";
 import {Skeleton, Tooltip} from "@mui/material";

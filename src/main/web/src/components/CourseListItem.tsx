@@ -1,5 +1,5 @@
-import {FC, useState, MouseEvent} from "react";
-import {Course, DEFAULT_SUBJECT} from "../types/data.ts";
+import {type FC, type MouseEvent, useState} from "react";
+import {type Course, DEFAULT_SUBJECT} from "../types/data.ts";
 import {Avatar, IconButton, ListItem, ListItemIcon, ListItemText} from "@mui/material";
 import {Icon} from "@iconify/react/dist/iconify.js";
 import {format, parseJSON} from "date-fns";

@@ -1,4 +1,4 @@
-import {FC, useState} from "react";
+import {type FC, useState} from "react";
 import {
     Button,
     ButtonGroup,
@@ -7,7 +7,7 @@ import {
     FormControlLabel,
     FormGroup,
     Grid,
-    Paper, PopoverPosition,
+    Paper, type PopoverPosition,
     Stack,
     Typography
 } from "@mui/material";
@@ -25,9 +25,9 @@ import {
 } from "date-fns";
 import {range} from "../utils/arrays.ts";
 import {fr} from "date-fns/locale/fr";
-import {Item, scheduleItem, useItems} from "../api/items.ts";
+import {type Item, scheduleItem, useItems} from "../api/items.ts";
 import {sameDay} from "../utils/dates.ts";
-import {College, useColleges} from "../api/colleges.ts";
+import {type College, useColleges} from "../api/colleges.ts";
 import ItemSearchDialog from "../components/modals/ItemSearchDialog.tsx";
 import {useMutation, useQueryClient} from "@tanstack/react-query";
 import "./Scheduler.scss";

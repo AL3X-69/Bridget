@@ -1,4 +1,4 @@
-import {FC, SubmitEventHandler, useState} from "react";
+import {type FC, type SubmitEventHandler, useState} from "react";
 import {
     Button,
     Dialog,
@@ -8,7 +8,7 @@ import {
 } from "@mui/material";
 
 import {useMutation, useQueryClient} from "@tanstack/react-query";
-import {addCollege, College} from "../../api/colleges.ts";
+import {addCollege, type College} from "../../api/colleges.ts";
 
 interface CreateCollegeDialogProps {
     open: boolean,

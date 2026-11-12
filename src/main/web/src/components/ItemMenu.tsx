@@ -1,9 +1,9 @@
-import {ListItemIcon, ListItemText, Menu, MenuItem, PopoverPosition} from "@mui/material";
+import {ListItemIcon, ListItemText, Menu, MenuItem, type PopoverPosition} from "@mui/material";
 import {Icon} from "@iconify/react/dist/iconify.js";
 import CollegesDialog from "./modals/CollegesDialog";
 import DateDialog from "./modals/DateDialog.tsx";
-import {FC, useState, MouseEvent} from "react";
-import {Item, scheduleItem, setItemSeen, updateItemColleges} from "../api/items.ts";
+import {type FC, useState, type MouseEvent} from "react";
+import {type Item, scheduleItem, setItemSeen, updateItemColleges} from "../api/items.ts";
 import {useMutation, useQueryClient} from "@tanstack/react-query";
 import {formatDate} from "date-fns";
 

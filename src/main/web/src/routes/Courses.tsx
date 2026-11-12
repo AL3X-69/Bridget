@@ -1,6 +1,6 @@
-import {FC, MouseEvent, useState} from "react";
+import {type FC, type MouseEvent, useState} from "react";
 import {useData} from "../providers/DataProvider.tsx";
-import {DataGrid, GridColDef, GridRenderCellParams} from "@mui/x-data-grid";
+import {DataGrid, type GridColDef, type GridRenderCellParams} from "@mui/x-data-grid";
 import {format, isBefore, parseJSON} from "date-fns";
 import {
     Button,
@@ -9,7 +9,7 @@ import {
     FormControl,
     FormControlLabel,
     FormHelperText,
-    MenuItem, PopoverPosition,
+    MenuItem, type PopoverPosition,
     Select,
     Stack
 } from "@mui/material";

@@ -1,4 +1,4 @@
-import {FC, useEffect, useState, Fragment} from "react";
+import {type FC, useEffect, useState, Fragment} from "react";
 import "./TodayPlanning.scss";
 import {useData} from "../providers/DataProvider.tsx";
 import {List, ListItem, ListItemText} from "@mui/material";

@@ -1,4 +1,4 @@
-import {createContext, FC, HTMLInputTypeAttribute, ReactNode, useContext, useState} from "react";
+import {createContext, type FC, type HTMLInputTypeAttribute, type ReactNode, useContext, useState} from "react";
 import SimpleInputDialog from "../components/modals/SimpleInputDialog.tsx";
 
 type DialogResponse<T> = Promise<[T, () => void]>;

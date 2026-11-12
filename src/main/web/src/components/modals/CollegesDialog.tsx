@@ -1,4 +1,4 @@
-import {FC, useState} from "react";
+import {type FC, useState} from "react";
 import {
     Avatar,
     Button, Checkbox,
@@ -11,7 +11,7 @@ import {
     Skeleton
 } from "@mui/material";
 import {Icon} from "@iconify/react/dist/iconify.js";
-import {College, useColleges} from "../../api/colleges.ts";
+import {type College, useColleges} from "../../api/colleges.ts";
 import CreateCollegeDialog from "./CreateCollegeDialog.tsx";
 
 interface CollegesDialogProps {

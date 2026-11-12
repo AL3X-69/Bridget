@@ -1,4 +1,4 @@
-import {FC, useState} from "react";
+import {type FC, useState} from "react";
 import "./Home.scss";
 import {
     Paper,
@@ -16,10 +16,10 @@ import bridget from "../assets/bridget-guilty-gear.gif";
 import {Icon} from "@iconify/react/dist/iconify.js";
 import {differenceInDays, format, isToday, parseJSON} from "date-fns";
 import {fr} from "date-fns/locale/fr";
-import {Course, useCourses} from "../api/courses.ts";
-import {College, useColleges} from "../api/colleges.ts";
+import {type Course, useCourses} from "../api/courses.ts";
+import {type College, useColleges} from "../api/colleges.ts";
 import {Box} from "@mui/system";
-import {Item, useItems} from "../api/items.ts";
+import {type Item, useItems} from "../api/items.ts";
 import ActivityHistory from "../components/ActivityHistory.tsx";
 import {parseDate} from "../utils/dates.ts";
 import {useTodayReviews} from "../api/reviews.ts";

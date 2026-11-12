@@ -1,5 +1,5 @@
-import {FC, useState} from "react";
-import {Item, useItems} from "../../api/items.ts";
+import {type FC, useState} from "react";
+import {type Item, useItems} from "../../api/items.ts";
 import {Autocomplete, Button, Dialog, DialogActions, DialogContent, DialogTitle, TextField} from "@mui/material";
 import {wrapText} from "../../utils/text.ts";
 

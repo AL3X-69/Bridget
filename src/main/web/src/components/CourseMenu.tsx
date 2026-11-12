@@ -1,8 +1,8 @@
-import {FC, useState} from "react";
+import {type FC, useState} from "react";
 import {useData} from "../providers/DataProvider.tsx";
 import SubjectDialog from "./modals/SubjectDialog.tsx";
 import {useDialog} from "../providers/DialogProvider.tsx";
-import {Menu, MenuItem, PopoverPosition} from "@mui/material";
+import {Menu, MenuItem, type PopoverPosition} from "@mui/material";
 import type {Course} from "../types/data.ts";
 
 interface CourseMenuProps {

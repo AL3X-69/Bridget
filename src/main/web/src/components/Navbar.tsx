@@ -1,4 +1,4 @@
-import {FC, useState, MouseEvent} from "react";
+import {type FC, useState, type MouseEvent} from "react";
 import {AppBar, Box, Button, Container, IconButton, Menu, MenuItem, Toolbar, Typography} from "@mui/material";
 import icon from  "../assets/GGACR_Bridget_Icon.png";
 import {Icon} from "@iconify/react/dist/iconify.js";

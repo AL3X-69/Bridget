@@ -1,4 +1,4 @@
-import {FC, HTMLInputTypeAttribute, useState} from "react";
+import {type FC, type HTMLInputTypeAttribute, useState} from "react";
 import {Button, Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle, TextField} from "@mui/material";
 
 interface SimpleInputDialogProps {

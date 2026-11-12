@@ -1,9 +1,9 @@
-import {FC, useState, MouseEvent} from "react";
-import {DataGrid, GridColDef} from "@mui/x-data-grid";
+import {type FC, useState, type MouseEvent} from "react";
+import {DataGrid, type GridColDef} from "@mui/x-data-grid";
 import {useQueries} from "@tanstack/react-query";
-import {Item, itemsQuery} from "../api/items.ts";
-import {Checkbox, Chip, PopoverPosition, Typography} from "@mui/material";
-import {College, collegesQuery} from "../api/colleges.ts";
+import {type Item, itemsQuery} from "../api/items.ts";
+import {Checkbox, Chip, type PopoverPosition, Typography} from "@mui/material";
+import {type College, collegesQuery} from "../api/colleges.ts";
 import "./Items.scss";
 import {formatDate} from "date-fns";
 import {parseDate} from "../utils/dates.ts";

@@ -1,4 +1,4 @@
-import {createContext, FC, ReactNode, useContext, useEffect, useState} from "react";
+import {createContext, type FC, type ReactNode, useContext, useEffect, useState} from "react";
 import type {Course, Subject} from "../types/data.ts";
 import {authenticatedFetch} from "../auth/auth.ts";
 
