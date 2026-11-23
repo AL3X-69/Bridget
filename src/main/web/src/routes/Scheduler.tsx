@@ -112,7 +112,7 @@ const Scheduler: FC = () => {
                     {differenceInDays(new Date(2027, 1, 26), today)} days left until final exam
                 </Typography>
                 <ButtonGroup variant="contained" aria-label="Basic button group">
-                    <Button disabled={offset === 0} onClick={() => setOffset(offset - 1)}>
+                    <Button onClick={() => setOffset(offset - 1)}>
                         <Icon icon={"mdi-chevron-left"}/>
                     </Button>
                     <Button disabled={offset === 0} onClick={() => setOffset(0)}>This week</Button>
