@@ -558,15 +558,15 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@mui/x-data-grid@npm:^9.17.0":
-  version: 9.17.0
-  resolution: "@mui/x-data-grid@npm:9.17.0"
+"@mui/x-data-grid@npm:^9.18.0":
+  version: 9.18.0
+  resolution: "@mui/x-data-grid@npm:9.18.0"
   dependencies:
     "@babel/runtime": "npm:^7.29.7 || ^8.0.0"
     "@base-ui/utils": "npm:^0.5.0"
     "@mui/utils": "npm:^9.5.0"
-    "@mui/x-internals": "npm:9.17.0"
-    "@mui/x-virtualizer": "npm:0.7.5"
+    "@mui/x-internals": "npm:9.18.0"
+    "@mui/x-virtualizer": "npm:0.7.6"
     clsx: "npm:^2.1.1"
     prop-types: "npm:^15.8.1"
     use-sync-external-store: "npm:^1.7.0"
@@ -582,7 +582,7 @@ __metadata:
       optional: true
     "@emotion/styled":
       optional: true
-  checksum: 10c0/468e6c01c5d2566cf9c1ab84d5109e12a4942057b83abab598e7bc4fc7b3c428e80ab874a0933fe5dd8eea90eb9717b90168ea1fc9e15cccf6a5e1f27ebe13dc
+  checksum: 10c0/62f0da4e798316491272f13d69988240c227e684c1e5d1eb1672d0552194034ff6e6d0adcf19fb62585f6c120dea89afc8a43c8143d329ae16d73b17d8733b0e
   languageName: node
   linkType: hard
 
@@ -634,20 +634,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@mui/x-internals@npm:9.17.0":
-  version: 9.17.0
-  resolution: "@mui/x-internals@npm:9.17.0"
-  dependencies:
-    "@babel/runtime": "npm:^7.29.7 || ^8.0.0"
-    "@base-ui/utils": "npm:^0.5.0"
-    "@mui/utils": "npm:^9.5.0"
-  peerDependencies:
-    react: ^17.0.0 || ^18.0.0 || ^19.0.0
-    react-dom: ^17.0.0 || ^18.0.0 || ^19.0.0
-  checksum: 10c0/3a0104cb50bbf434e1b5e8af4b9a98954cf55951f9665af2a4e605b301c1dca1e8ed0fb19998fe733e4bf03ed871e0a3d4ef66507c8662e97aa0f2397057a2f4
-  languageName: node
-  linkType: hard
-
 "@mui/x-internals@npm:9.18.0":
   version: 9.18.0
   resolution: "@mui/x-internals@npm:9.18.0"
@@ -662,18 +648,18 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@mui/x-virtualizer@npm:0.7.5":
-  version: 0.7.5
-  resolution: "@mui/x-virtualizer@npm:0.7.5"
+"@mui/x-virtualizer@npm:0.7.6":
+  version: 0.7.6
+  resolution: "@mui/x-virtualizer@npm:0.7.6"
   dependencies:
     "@babel/runtime": "npm:^7.29.7 || ^8.0.0"
     "@base-ui/utils": "npm:^0.5.0"
     "@mui/utils": "npm:^9.5.0"
-    "@mui/x-internals": "npm:9.17.0"
+    "@mui/x-internals": "npm:9.18.0"
   peerDependencies:
     react: ^17.0.0 || ^18.0.0 || ^19.0.0
     react-dom: ^17.0.0 || ^18.0.0 || ^19.0.0
-  checksum: 10c0/cb3fae51f420c3b6b35af9e94f5bef844d948550537317117fd3ebb9f45188910555e3e62c65a2b8a172ea23127b2bdcf68ea53dd289406d6116eca156bc3289
+  checksum: 10c0/f54bc10aeedaaa0922083d2e4679a468906f550c34e4ac9c6c2731b33b15d5fb8aff7897e622929b7ccaff2b9be11c4ed4df25d5618ee841662c47d0ea576445
   languageName: node
   linkType: hard
 
@@ -1451,7 +1437,7 @@ __metadata:
     "@iconify/react": "npm:^6.0.4"
     "@mui/material": "npm:^9.5.0"
     "@mui/system": "npm:^9.5.0"
-    "@mui/x-data-grid": "npm:^9.17.0"
+    "@mui/x-data-grid": "npm:^9.18.0"
     "@mui/x-date-pickers": "npm:^9.18.0"
     "@tanstack/react-query": "npm:^5.107.1"
     "@types/node": "npm:^26.6.6"
