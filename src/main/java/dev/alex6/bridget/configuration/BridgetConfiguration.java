@@ -2,14 +2,12 @@ package dev.alex6.bridget.configuration;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.NestedConfigurationProperty;
-import org.springframework.context.annotation.Configuration;
 
 import java.time.Duration;
 import java.time.LocalDate;
 import java.util.Map;
 
 @ConfigurationProperties("bridget")
-@Configuration
 public class BridgetConfiguration {
     private boolean adeEnabled = true;
     private String adeUrl;
