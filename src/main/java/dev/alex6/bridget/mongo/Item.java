@@ -4,6 +4,7 @@ import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Document(collection = "Items")
@@ -15,7 +16,8 @@ public class Item {
     private List<String> linkedCourses;
     private String mainCollege;
     private List<String> linkedColleges;
-    private LocalDate seen;
+    private LocalDateTime seen;
+    private LocalDateTime initialQcmDone;
     private LocalDate scheduledDate;
     private LocalDate nextReview;
     private Difficulty difficulty;
@@ -68,12 +70,20 @@ public class Item {
         this.linkedColleges = linkedColleges;
     }
 
-    public LocalDate getSeen() {
+    public LocalDateTime getSeen() {
         return seen;
     }
 
-    public void setSeen(LocalDate seen) {
+    public void setSeen(LocalDateTime seen) {
         this.seen = seen;
+    }
+
+    public LocalDateTime getInitialQcmDone() {
+        return initialQcmDone;
+    }
+
+    public void setInitialQcmDone(LocalDateTime initialQcmDone) {
+        this.initialQcmDone = initialQcmDone;
     }
 
     public LocalDate getScheduledDate() {

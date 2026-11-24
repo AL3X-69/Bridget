@@ -38,7 +38,11 @@ export const requireAuth = async () => {
     return null;
 };
 
-export const authenticatedFetch = async (url: string, init?: RequestInit): Promise<Response> => {
+interface AuthenticatedFetchInit extends RequestInit {
+    headers: Record<string, string>
+}
+
+export const authenticatedFetch = async (url: string, init?: AuthenticatedFetchInit): Promise<Response> => {
     const jwt = localStorage.getItem("jwt");
     if (jwt === null) throw new Error("Unauthorized");
 

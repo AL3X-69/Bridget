@@ -38,4 +38,4 @@ export const DEFAULT_SUBJECT: Subject = {
     icon: "mdi:question-mark",
     keywords: [],
     page: ""
-}
+};

@@ -4,6 +4,7 @@ public class DiscordConfiguration {
     private String token;
     private long guild;
     private long channel;
+    private long user;
 
     public String getToken() {
         return token;
@@ -27,5 +28,13 @@ public class DiscordConfiguration {
 
     public void setChannel(long channel) {
         this.channel = channel;
+    }
+
+    public long getUser() {
+        return user;
+    }
+
+    public void setUser(long user) {
+        this.user = user;
     }
 }

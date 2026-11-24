@@ -64,12 +64,12 @@ const Items: FC = () => {
             itemsQuery,
             collegesQuery
         ],
-        combine: ([itemsQuery, collegesQuery]) => {
-            const items = itemsQuery.data;
-            const colleges = collegesQuery.data;
-            if (items === undefined || colleges === undefined) return undefined;
+        combine: ([iq, cq]) => {
+            const is = iq.data;
+            const colleges = cq.data;
+            if (is === undefined || colleges === undefined) return undefined;
             const fullItems: FullItem[] = [];
-            for (const item of items) {
+            for (const item of is) {
                 fullItems.push({
                     ...item,
                     main_college: colleges.find(c => c.id === item.main_college),
@@ -87,7 +87,7 @@ const Items: FC = () => {
         if (items === undefined) return;
 
         const id = event.currentTarget?.getAttribute("data-id");
-        const item = items.find(item => item.id === id);
+        const item = items.find(i => i.id === id);
         if (item === undefined) return;
 
         setSelectedRow(item);

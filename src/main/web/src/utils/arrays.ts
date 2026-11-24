@@ -7,3 +7,10 @@ export const range = (a: number, b?: number) => {
 export const max = (arr: number[]) => {
     return arr.reduce((a, b) => Math.max(a, b), -Infinity);
 };
+
+export const getFirstNonNull = (...sortResults: number[]) => {
+    for (let sortResult of sortResults) {
+        if (sortResult != 0) return sortResult;
+    }
+    return 0;
+};

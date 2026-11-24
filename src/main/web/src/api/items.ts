@@ -11,6 +11,7 @@ export interface Item {
     main_college?: string,
     linked_colleges?: string[],
     seen?: string,
+    initial_qcm_done?: string,
     scheduled_date?: string,
     difficulty?: ItemDifficulty,
     next_review?: string
@@ -24,3 +25,5 @@ export const setItemSeen = (itemNumber: number, date?: string, diffculty?: ItemD
     patch(`/api/items/${itemNumber}/seen`, {date, difficulty: diffculty || "NORMAL"});
 export const scheduleItem = (itemNumber: number, date?: string): Promise<Item> =>
     patch(`/api/items/${itemNumber}/schedule`, {date});
+export const setQcmDone = (itemNumber: number, date?: string): Promise<Item> =>
+    patch(`/api/items/${itemNumber}/qcm`, {date});

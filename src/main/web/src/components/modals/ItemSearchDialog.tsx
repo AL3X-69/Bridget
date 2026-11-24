@@ -18,7 +18,7 @@ const ItemSearchDialog: FC<ItemSearchDialogProps> = ({open, handleClose, handleS
     if (itemsQuery.isPending) return (<p>Loading...</p>);
     if (!itemsQuery.isSuccess) return (<p color={"red"}>Error: cannot load items</p>);
 
-    let items = itemsQuery.data.sort((a, b) => a.number - b.number);
+    let items = itemsQuery.data.toSorted((a, b) => a.number - b.number);
     if (filter) items = items.filter(filter);
 
     // TODO: customize render to show item number (+college icon maybe?)
