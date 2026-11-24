@@ -57,7 +57,7 @@ const ReviewListItem: FC<{item: Item, colleges: College[]}> = ({item, colleges})
     if (item.next_review == null || item.seen == null) return null;
 
     const reviewDate = parseDate(item.next_review);
-    const j = differenceInDays(reviewDate, parseDate(item.seen));
+    const j = differenceInDays(reviewDate, parseJSON(item.seen));
 
     const subtitle = isToday(reviewDate) ? "" : `RETARD DE ${differenceInDays(today, reviewDate)} JOURS | `;
 

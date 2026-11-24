@@ -23,10 +23,10 @@ import {
     startOfDay,
     startOfWeek
 } from "date-fns";
-import {range} from "../utils/arrays.ts";
+import {getFirstNonNull, range} from "../utils/arrays.ts";
 import {fr} from "date-fns/locale/fr";
 import {type Item, scheduleItem, useItems} from "../api/items.ts";
-import {sameDay} from "../utils/dates.ts";
+import {parseDate, sameDay} from "../utils/dates.ts";
 import {type College, useColleges} from "../api/colleges.ts";
 import ItemSearchDialog from "../components/modals/ItemSearchDialog.tsx";
 import {useMutation, useQueryClient} from "@tanstack/react-query";
@@ -35,6 +35,20 @@ import {wrapText} from "../utils/text.ts";
 import {getTextColor, hexToRgba} from "../utils/style.ts";
 import ItemMenu from "../components/ItemMenu.tsx";
 
+const getStatusIcon = (item: Item) => {
+    if (!item.seen) return "mdi-notebook-check";
+    else if (!item.initial_qcm_done) return "mdi-checkbox-multiple-outline";
+    else if (item.next_review && !isBefore(new Date(), parseDate(item.next_review))) return "mdi-history";
+    else return "mdi-check";
+}
+
+const getStatusText = (item: Item) => {
+    if (!item.seen) return "En attente de première lecture";
+    else if (!item.initial_qcm_done) return "En attente des QCMs";
+    else if (item.next_review && !isBefore(new Date(), parseDate(item.next_review))) return "En attente de révision";
+    else return "Vu en 1ere lecture";
+}
+
 const ItemPaper: FC<{ item: Item, colleges: College[], hint?: string }> = ({item, colleges, hint}) => {
     const mc = colleges.find(c => c.id === item.main_college);
     const [anchor, setAnchor] = useState<PopoverPosition | null>(null);
@@ -42,30 +56,34 @@ const ItemPaper: FC<{ item: Item, colleges: College[], hint?: string }> = ({item
 
     // TODO: impl review mode for item menu
     return (
-        <Paper sx={{bgcolor: mc.color, padding: 1, display: "flex", flexDirection: "column"}} onContextMenu={e => {
-            e.preventDefault();
-            setAnchor({
-                left: e.clientX - 2,
-                top: e.clientY - 4
-            });
-        }}>
+        <Paper sx={{bgcolor: mc.color, padding: 1, display: "flex", flexDirection: "column"}} className={"item-paper"}
+               onContextMenu={e => {
+                   e.preventDefault();
+                   setAnchor({
+                       left: e.clientX - 2,
+                       top: e.clientY - 4
+                   });
+               }}>
             <Typography sx={{color: getTextColor(mc.color)}}>
                 {`Item ${item.number} - ${wrapText(item.title, 100)}`}
             </Typography>
             {
-                hint && <Typography variant={"caption"} color={"error"}>
-                    {hint}
+                <Typography variant={"caption"} sx={{color: getTextColor(mc.color)}}>
+                    {hint && <span style={{color: "red"}}>{`${hint} | `}</span>}
+                    {getStatusText(item)}
                 </Typography>
             }
             <Typography variant={"caption"} sx={{color: hexToRgba(getTextColor(mc.color), 0.75), fontStyle: "italic"}}>
                 {mc.name}
             </Typography>
+            <Icon icon={getStatusIcon(item)} className={"icon"} color={getTextColor(mc.color)} fontSize={"25"}/>
             {anchor && <ItemMenu item={item} anchor={anchor} handleClose={() => setAnchor(null)}/>}
         </Paper>
     );
 };
 
 const hasNextReview = (i: Item): i is Item & { next_review: string } => i.next_review !== undefined;
+const isScheduled = (i: Item): i is Item & { scheduled_date: string } => i.scheduled_date !== undefined;
 
 interface SchedulerOptions {
     includeLate: boolean
@@ -178,34 +196,52 @@ const Scheduler: FC = () => {
                     <Grid size={2} key={d.toString()} sx={{gap: 1, display: "flex", flexDirection: "column"}}>
                         {items.filter(i => i.scheduled_date != null && sameDay(i.scheduled_date, d))
                             .map(i => <ItemPaper item={i} colleges={colleges} key={i.id}/>)}
-                        {!isBefore(d, today) && <>
-                            <Paper component={Button} variant={"outlined"} sx={{
-                                bgcolor: "transparent",
-                                color: "gray",
-                                borderStyle: "dashed",
-                                width: "100%",
-                                fontSize: "8pt",
-                            }} onClick={() => setSelectedDate(d)}>
-                                Schedule item
-                            </Paper>
-                        </>}
+                        {
+                            isToday(d) && <>
+                                {items.filter(i => i.seen && !i.initial_qcm_done)
+                                    .map(i => <ItemPaper item={i} colleges={colleges} key={i.id}/>)}
+                                {
+                                    options.includeLate && items.filter(isScheduled)
+                                        .filter(i => i.seen == undefined && isBefore(i.scheduled_date, today))
+                                        .sort((a, b) => getFirstNonNull(compareAsc(a.scheduled_date, b.scheduled_date), a.number - b.number))
+                                        .map(i => <ItemPaper item={i} colleges={colleges} key={i.id}
+                                                             hint={`Initialement prévu le ${format(i.scheduled_date, "dd/MM")}`}/>)
+                                }
+                            </>
+                        }
+                        {
+                            !isBefore(d, today) && <>
+                                <Paper component={Button} variant={"outlined"} sx={{
+                                    bgcolor: "transparent",
+                                    color: "gray",
+                                    borderStyle: "dashed",
+                                    width: "100%",
+                                    fontSize: "8pt",
+                                }} onClick={() => setSelectedDate(d)}>
+                                    Schedule item
+                                </Paper>
+                            </>
+                        }
                     </Grid>
                 ))}
                 <Grid size={1}>
                     Items en révision
                 </Grid>
-                {range(7).map(i => addDays(wkStart, i)).map(d => (
-                    <Grid size={2} key={d.toString()} sx={{gap: 1, display: "flex", flexDirection: "column"}}>
-                        {items.filter(i => i.next_review && sameDay(i.next_review, d))
-                            .map(i => <ItemPaper item={i} colleges={colleges} key={i.id}/>)}
-                        {
-                            isToday(d) && options.includeLate && items.filter(hasNextReview)
-                                .filter(i =>  isBefore(i.next_review, today))
-                                .sort((a, b) => compareAsc(a.next_review, b.next_review))
-                                .map(i => <ItemPaper item={i} colleges={colleges} key={i.id} hint={`Retard de ${differenceInDays(today, i.next_review)} jours`}/>)
-                        }
-                    </Grid>
-                ))}
+                {
+                    range(7).map(i => addDays(wkStart, i)).map(d => (
+                        <Grid size={2} key={d.toString()} sx={{gap: 1, display: "flex", flexDirection: "column"}}>
+                            {items.filter(i => i.next_review && sameDay(i.next_review, d))
+                                .map(i => <ItemPaper item={i} colleges={colleges} key={i.id}/>)}
+                            {
+                                isToday(d) && options.includeLate && items.filter(hasNextReview)
+                                    .filter(i => isBefore(i.next_review, today))
+                                    .sort((a, b) => getFirstNonNull(compareAsc(a.next_review, b.next_review), a.number - b.number))
+                                    .map(i => <ItemPaper item={i} colleges={colleges} key={i.id}
+                                                         hint={`Retard de ${differenceInDays(today, i.next_review)} jours`}/>)
+                            }
+                        </Grid>
+                    ))
+                }
             </Grid>
             <ItemSearchDialog open={selectedDate !== null} handleClose={() => setSelectedDate(null)}
                               handleSubmit={(i) => {
@@ -216,7 +252,8 @@ const Scheduler: FC = () => {
                               }}
                               filter={awaitingFilter}/>
         </>
-    );
+    )
+        ;
 };
 
 export default Scheduler;

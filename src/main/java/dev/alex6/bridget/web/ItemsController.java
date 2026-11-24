@@ -85,6 +85,20 @@ public class ItemsController {
                 .findAndModify();
     }
 
+    @PatchMapping("/{n}/qcm")
+    public Mono<Item> setInitialQcmDate(@PathVariable("n") int n, @RequestBody SeenPatchBody body) {
+        LocalDate date = LocalDate.now();
+
+        if (!body.date.isEmpty()) date = LocalDate.parse(body.date);
+        if (date.isAfter(LocalDate.now()))
+            return Mono.error(new BadRequestException("The date must be in the past or today"));
+
+        return reactiveMongoTemplate.update(Item.class)
+                .matching(Criteria.where("number").is(n))
+                .apply(Update.update("initialQcmDone", date))
+                .findAndModify();
+    }
+
     @EventListener(ApplicationReadyEvent.class)
     public void syncItems() throws IOException {
         if (synced) return;
