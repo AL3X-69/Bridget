@@ -48,7 +48,7 @@ pipeline {
         stage('Deploy') {
             steps {
                 sh '''
-                    scp target/*.jar $SERVER:$APP_DIR/Bridget-new.jar
+                    scp build/libs/*.jar $SERVER:$APP_DIR/Bridget-new.jar
                     ssh $SERVER "
                         cd $APP_DIR &&
                         [ -f Bridget.jar ] && cp Bridget.jar Bridget-previous.jar || true &&
