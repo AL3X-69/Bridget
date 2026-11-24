@@ -67,7 +67,7 @@ public class ItemsController {
 
         return reactiveMongoTemplate.update(Item.class)
                 .matching(Criteria.where("number").is(n))
-                .apply(Update.update("seen", date).set("difficulty", difficulty).set("next_review", nextReview))
+                .apply(Update.update("seen", date).set("difficulty", difficulty).set("nextReview", nextReview))
                 .findAndModify();
     }
 
