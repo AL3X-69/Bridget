@@ -1,6 +1,11 @@
 pipeline {
     agent any
 
+    environment {
+        SERVER = 'deploy@192.168.1.115'
+        APP_DIR = '/home/deploy'
+    }
+
     stages {
         stage('Setup') {
             steps {
@@ -40,17 +45,18 @@ pipeline {
                 }
             }
         }
-//        stage('Deploy') {
-//            steps {
-//                sshagent(['SSH-Deploy']) {
-//                    sh '''
-//                        rsync -az --delete \
-//                            -e "ssh" \
-//                            dist/ \
-//                            deploy@192.168.1.115:/var/www/blog/
-//                    '''
-//                }
-//            }
-//        }
+        stage('Deploy') {
+            steps {
+                sh '''
+                    scp target/*.jar $SERVER:$APP_DIR/Bridget-new.jar
+                    ssh $SERVER "
+                        cd $APP_DIR &&
+                        [ -f Bridget.jar ] && cp Bridget.jar Bridget-previous.jar || true &&
+                        mv Bridget-new.jar Bridget.jar &&
+                        sudo systemctl restart bridget
+                    "
+                '''
+            }
+        }
     }
 }
