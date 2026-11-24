@@ -24,7 +24,6 @@ const SimpleInputDialog: FC<SimpleInputDialogProps> = (props) => {
             <DialogContent>
                 {props.description && <DialogContentText>{props.description}</DialogContentText>}
                 <TextField
-                    autoFocus
                     required={props.required}
                     margin="dense"
                     name="answer"

@@ -40,14 +40,14 @@ const getStatusIcon = (item: Item) => {
     else if (!item.initial_qcm_done) return "mdi-checkbox-multiple-outline";
     else if (item.next_review && !isBefore(new Date(), parseDate(item.next_review))) return "mdi-history";
     else return "mdi-check";
-}
+};
 
 const getStatusText = (item: Item) => {
     if (!item.seen) return "En attente de première lecture";
     else if (!item.initial_qcm_done) return "En attente des QCMs";
     else if (item.next_review && !isBefore(new Date(), parseDate(item.next_review))) return "En attente de révision";
     else return "Vu en 1ere lecture";
-}
+};
 
 const ItemPaper: FC<{ item: Item, colleges: College[], hint?: string }> = ({item, colleges, hint}) => {
     const mc = colleges.find(c => c.id === item.main_college);
@@ -104,7 +104,9 @@ const Scheduler: FC = () => {
         }) => scheduleItem(variables.n, formatDate(variables.d, "yyyy-MM-dd")),
         onSuccess: data => {
             client.setQueryData(["items", data.number], data);
-            client.invalidateQueries({queryKey: ["items"]}).then();
+            client.invalidateQueries({queryKey: ["items"]})
+                .then()
+                .catch(err => console.error("Failed to invalidate queries", err));
         }
     });
     const [options, setOptions] = useState<SchedulerOptions>({
@@ -203,7 +205,7 @@ const Scheduler: FC = () => {
                                 {
                                     options.includeLate && items.filter(isScheduled)
                                         .filter(i => i.seen == undefined && isBefore(i.scheduled_date, today))
-                                        .sort((a, b) => getFirstNonNull(compareAsc(a.scheduled_date, b.scheduled_date), a.number - b.number))
+                                        .toSorted((a, b) => getFirstNonNull(compareAsc(a.scheduled_date, b.scheduled_date), a.number - b.number))
                                         .map(i => <ItemPaper item={i} colleges={colleges} key={i.id}
                                                              hint={`Initialement prévu le ${format(i.scheduled_date, "dd/MM")}`}/>)
                                 }
@@ -235,7 +237,7 @@ const Scheduler: FC = () => {
                             {
                                 isToday(d) && options.includeLate && items.filter(hasNextReview)
                                     .filter(i => isBefore(i.next_review, today))
-                                    .sort((a, b) => getFirstNonNull(compareAsc(a.next_review, b.next_review), a.number - b.number))
+                                    .toSorted((a, b) => getFirstNonNull(compareAsc(a.next_review, b.next_review), a.number - b.number))
                                     .map(i => <ItemPaper item={i} colleges={colleges} key={i.id}
                                                          hint={`Retard de ${differenceInDays(today, i.next_review)} jours`}/>)
                             }

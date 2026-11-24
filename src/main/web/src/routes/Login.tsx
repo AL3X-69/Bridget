@@ -4,6 +4,7 @@ import {Alert, Button, Stack, TextField} from "@mui/material";
 import {type SubmitEventHandler, useState} from "react";
 import {useNavigate} from "react-router";
 import "./Login.scss";
+import VersionInfo from "../components/VersionInfo.tsx";
 
 const Login = () => {
     const navigate = useNavigate();
@@ -13,11 +14,10 @@ const Login = () => {
     const authenticate: SubmitEventHandler<HTMLFormElement> = e => {
         e.preventDefault();
         setStatus(1);
-        login(username, password)
-            .then(r => {
-                if (r) navigate("/");
-                else setStatus(2);
-            });
+        login(username, password).then(r => {
+            if (r) return navigate("/");
+            else setStatus(2);
+        }).catch(err => console.log("failed login", err));
     };
 
     return ((
@@ -59,6 +59,7 @@ const Login = () => {
                     loading={status === 1}
                 >Se connecter</Button>
             </form>
+            <VersionInfo/>
         </Stack>
     ));
 };

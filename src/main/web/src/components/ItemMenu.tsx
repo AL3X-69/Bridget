@@ -28,17 +28,17 @@ const ItemMenu: FC<ItemMenuProps> = ({item, anchor, handleClose}) => {
             client.invalidateQueries({queryKey: ["items"]}).then(() => {
                 setDateOpen(null);
                 handleClose();
-            });
+            }).catch(err => console.error("Failed to invalidate queries", err));
         }
     });
     const itemCollegesMutation = useMutation({
         mutationFn: (colleges: string[]) => updateItemColleges(colleges, item.number),
-        onSuccess: item => {
-            client.setQueryData(["items", item.number], item);
+        onSuccess: i => {
+            client.setQueryData(["items", i.number], i);
             client.invalidateQueries({queryKey: ["items"]}).then(() => {
                 setCdOpen(false);
                 handleClose();
-            });
+            }).catch(err => console.error("Failed to invalidate queries", err));
         }
     });
 

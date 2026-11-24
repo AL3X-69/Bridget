@@ -42,7 +42,6 @@ const CreateCollegeDialog: FC<CreateCollegeDialogProps> = ({open, handleClose}) 
             <DialogContent>
                 <form id={"college-creation"} onSubmit={handleSubmit}>
                     <TextField
-                        autoFocus
                         required
                         margin="dense"
                         id="name"
@@ -55,7 +54,6 @@ const CreateCollegeDialog: FC<CreateCollegeDialogProps> = ({open, handleClose}) 
                         onChange={e => setCollege({...college, name: e.target.value})}
                     />
                     <TextField
-                        autoFocus
                         required
                         margin="dense"
                         id="color"
@@ -68,7 +66,6 @@ const CreateCollegeDialog: FC<CreateCollegeDialogProps> = ({open, handleClose}) 
                         onChange={e => setCollege({...college, color: e.target.value})}
                     />
                     <TextField
-                        autoFocus
                         required
                         margin="dense"
                         id="icon"
@@ -81,7 +78,6 @@ const CreateCollegeDialog: FC<CreateCollegeDialogProps> = ({open, handleClose}) 
                         onChange={e => setCollege({...college, icon: e.target.value})}
                     />
                     <TextField
-                        autoFocus
                         margin="dense"
                         id="keywords"
                         name="keywords"

@@ -3,6 +3,7 @@ import {AppBar, Box, Button, Container, IconButton, Menu, MenuItem, Toolbar, Typ
 import icon from  "../assets/GGACR_Bridget_Icon.png";
 import {Icon} from "@iconify/react/dist/iconify.js";
 import { useNavigate } from "react-router";
+import VersionInfo from "./VersionInfo.tsx";
 
 const pages = {
     "Home": "/",
@@ -109,6 +110,7 @@ const Navbar: FC = () => {
                             </Button>
                         ))}
                     </Box>
+                    <VersionInfo/>
                 </Toolbar>
             </Container>
         </AppBar>

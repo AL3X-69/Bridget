@@ -13,4 +13,4 @@ export const getFirstNonNull = (...sortResults: number[]) => {
         if (sortResult != 0) return sortResult;
     }
     return 0;
-}
+};

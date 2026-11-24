@@ -33,13 +33,13 @@ const ActivityHistory: FC = () => {
 
     const {countPerDay, max} = useMemo(() => {
         const counts: Record<string, number> = {};
-        let max = 0;
+        let m = 0;
         for (const {seen} of items ?? []) {
             if (!seen) continue;
             const n = counts[seen] = (counts[seen] ?? 0) + 1;
-            if (n > max) max = n;
+            if (n > m) m = n;
         }
-        return {countPerDay: counts, max};
+        return {countPerDay: counts, max: m};
     }, [items]);
 
     if (!isSuccess) return <Skeleton height={400}/>;

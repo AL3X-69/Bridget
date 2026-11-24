@@ -1,4 +1,4 @@
-import {type FC, useEffect, useState, Fragment} from "react";
+import {type FC, useState, Fragment, useMemo} from "react";
 import "./TodayPlanning.scss";
 import {useData} from "../providers/DataProvider.tsx";
 import {List, ListItem, ListItemText} from "@mui/material";
@@ -12,21 +12,21 @@ const floorDate = (d: Date) => {
 };
 
 const TodayPlanning: FC = () => {
-    const [data, setData] = useState<Record<number, Course[]>>({});
-    const d = useData();
+    const dataCtx = useData();
+    const [now] = useState(() => new Date());
 
-    useEffect(() => {
-        const nowFirstHour = floorDate(new Date());
-        const r: Record<number, Course[]> = {};
-        d.courses.filter(c => Date.parse(c.end_time) > nowFirstHour.getTime())
-            .forEach(c => {
-                const d = floorDate(parseJSON(c.start_time)).getTime();
-                if (r[d] == undefined) r[d] = [];
-                r[d].push(c);
-            });
+    const data = useMemo(() => {
+        const nowFirstHour = floorDate(now).getTime();
+        const grouped: Record<number, Course[]> = {};
 
-        setData(r);
-    }, [d.courses]);
+        for (const course of dataCtx.courses) {
+            if (parseJSON(course.end_time).getTime() <= nowFirstHour) continue;
+
+            const day = floorDate(parseJSON(course.start_time)).getTime();
+            (grouped[day] ??= []).push(course);
+        }
+        return grouped;
+    }, [dataCtx.courses, now]);
 
     return (
         <>
