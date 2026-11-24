@@ -11,4 +11,5 @@ import java.time.LocalDateTime;
 public interface CourseRepository extends ReactiveMongoRepository<Course, String> {
     Flux<Course> findAllBySubjectIdIsNull();
     Flux<Course> findAllByEndTimeAfter(LocalDateTime time);
+    Flux<Course> findByStartTimeBetween(LocalDateTime startTimeStart, LocalDateTime startTimeEnd);
 }
