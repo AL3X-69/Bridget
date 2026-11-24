@@ -22,7 +22,7 @@ public class SpaRouterConfig {
     @Bean
     public RouterFunction<ServerResponse> spaRouter() throws IOException {
         if (!profile.equals("release")) return null;
-        RequestPredicate notApi = request -> !request.path().startsWith("/api/")
+        RequestPredicate notApi = request -> !request.path().startsWith("/api")
                 && !request.path().startsWith("/auth/");
 
         String body = StreamUtils.copyToString(new ClassPathResource("static/index.html").getInputStream(), Charset.defaultCharset());
@@ -33,7 +33,6 @@ public class SpaRouterConfig {
                         .GET("/**", request -> ServerResponse.ok()
                                 .contentType(MediaType.TEXT_HTML)
                                 .bodyValue(body))
-                )
-                .build();
+                ).build();
     }
 }

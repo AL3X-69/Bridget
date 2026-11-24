@@ -3,9 +3,10 @@ FROM node:24 AS frontend
 WORKDIR /frontend
 
 COPY src/main/web/package.json src/main/web/yarn.lock ./
-RUN corepack enable && yarn install --immutable
+RUN corepack enable
 
-COPY --exclude=.pnp.cjs --exclude=.pnp.loader.mjs src/main/web/ .
+COPY --exclude=node_modules src/main/web/ .
+RUN yarn install --immutable
 RUN yarn build
 
 ## BACKEND BUILD
@@ -16,7 +17,7 @@ COPY . .
 COPY --from=frontend frontend/dist ./src/main/resources/static
 
 RUN chmod +x ./gradlew
-RUN ./gradlew clean bootJar -Pprofile=release --no-daemon
+RUN ./gradlew clean bootJar -Pprofile=release --no-daemon -x generateGitProperties
 
 ## SERVE
 FROM eclipse-temurin:21-jre

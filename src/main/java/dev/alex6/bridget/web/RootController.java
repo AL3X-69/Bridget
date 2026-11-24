@@ -21,9 +21,9 @@ public class RootController {
     private String commitIdAbbrev;
     @Value("${git.commit.time:#{null}}")
     private String commitTime;
-    @Value("${git.commit.user.name}")
+    @Value("${git.commit.user.name:unknown}")
     private String commitAuthor;
-    @Value("${git.commit.message.short}")
+    @Value("${git.commit.message.short:unknown}")
     private String commitMessage;
 
     @GetMapping
