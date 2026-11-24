@@ -47,15 +47,17 @@ pipeline {
         }
         stage('Deploy') {
             steps {
-                sh '''
-                    scp build/libs/*.jar $SERVER:$APP_DIR/Bridget-new.jar
-                    ssh $SERVER "
-                        cd $APP_DIR &&
-                        [ -f Bridget.jar ] && cp Bridget.jar Bridget-previous.jar || true &&
-                        mv Bridget-new.jar Bridget.jar &&
-                        sudo systemctl restart bridget
-                    "
-                '''
+                sshagent(['SSH-Deploy']) {
+                    sh '''
+                        scp build/libs/*.jar $SERVER:$APP_DIR/Bridget-new.jar
+                        ssh $SERVER "
+                            cd $APP_DIR &&
+                            [ -f Bridget.jar ] && cp Bridget.jar Bridget-previous.jar || true &&
+                            mv Bridget-new.jar Bridget.jar &&
+                            sudo systemctl restart bridget
+                        "
+                    '''
+                }
             }
         }
     }
