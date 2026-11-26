@@ -5,18 +5,15 @@ import discord4j.core.DiscordClient;
 import discord4j.core.GatewayDiscordClient;
 import discord4j.core.object.presence.ClientActivity;
 import discord4j.core.object.presence.ClientPresence;
-import discord4j.discordjson.json.ApplicationCommandRequest;
 import discord4j.rest.RestClient;
 import jakarta.annotation.PreDestroy;
-import org.jetbrains.annotations.Contract;
-import org.jetbrains.annotations.Unmodifiable;
-import org.jspecify.annotations.NonNull;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
 
 import java.time.Duration;
-import java.util.List;
 
+@Profile("!no-discord")
 @Service
 public class DiscordService {
     private final GatewayDiscordClient gatewayDiscordClient;
@@ -30,18 +27,8 @@ public class DiscordService {
     }
 
     @Bean
-    public GatewayDiscordClient gatewayDiscordClient(BridgetConfiguration configuration) {
+    public GatewayDiscordClient gatewayDiscordClient() {
         return gatewayDiscordClient;
-    }
-
-    @Contract(" -> new")
-    private @NonNull @Unmodifiable List<ApplicationCommandRequest> getCommands() {
-        return List.of(
-            ApplicationCommandRequest.builder()
-                    .name("today")
-                    .description("Get today schedule")
-                    .build()
-        );
     }
 
     @Bean

@@ -1,5 +1,5 @@
 import {type FC, Fragment, useMemo, useState} from "react";
-import {addDays, eachWeekOfInterval, format, isAfter, isBefore, startOfDay} from "date-fns";
+import {addDays, eachWeekOfInterval, format, isAfter, isBefore, parseJSON, startOfDay} from "date-fns";
 import {fr} from "date-fns/locale";
 import {Skeleton, Tooltip} from "@mui/material";
 import {useItems} from "../api/items.ts";
@@ -34,11 +34,14 @@ const ActivityHistory: FC = () => {
     const {countPerDay, max} = useMemo(() => {
         const counts: Record<string, number> = {};
         let m = 0;
+
         for (const {seen} of items ?? []) {
             if (!seen) continue;
-            const n = counts[seen] = (counts[seen] ?? 0) + 1;
+            const d = dayKey(parseJSON(seen));
+            const n = counts[d] = (counts[d] ?? 0) + 1;
             if (n > m) m = n;
         }
+
         return {countPerDay: counts, max: m};
     }, [items]);
 
@@ -76,10 +79,9 @@ const ActivityHistory: FC = () => {
                              aria-label={title}
                              style={{
                                  ...style,
-                                 // sqrt : un pic isolé n'écrase pas toutes les autres journées
                                  backgroundColor: count === 0
                                      ? undefined
-                                     : interpolateGradient(COLOR_MIN, COLOR_MAX, Math.sqrt(count / max))
+                                     : interpolateGradient(COLOR_MIN, COLOR_MAX, count / max)
                              }}/>
                     </Tooltip>;
                 })}
