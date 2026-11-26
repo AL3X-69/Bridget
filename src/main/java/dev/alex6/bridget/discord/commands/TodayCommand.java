@@ -1,6 +1,7 @@
 package dev.alex6.bridget.discord.commands;
 
 import dev.alex6.bridget.configuration.BridgetConfiguration;
+import dev.alex6.bridget.discord.DiscordComponent;
 import dev.alex6.bridget.mongo.Course;
 import dev.alex6.bridget.mongo.CourseRepository;
 import dev.alex6.bridget.mongo.Item;
@@ -17,7 +18,6 @@ import org.jspecify.annotations.NonNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Scheduled;
-import org.springframework.stereotype.Component;
 import reactor.core.publisher.Mono;
 
 import java.time.Instant;
@@ -26,7 +26,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
-@Component
+@DiscordComponent
 public class TodayCommand implements SlashCommand {
     private static final Logger logger = LoggerFactory.getLogger(TodayCommand.class);
     private final ItemRepository itemRepository;
