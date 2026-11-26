@@ -5,8 +5,7 @@ import {type Item, itemsQuery} from "../api/items.ts";
 import {Checkbox, Chip, type PopoverPosition, Typography} from "@mui/material";
 import {type College, collegesQuery} from "../api/colleges.ts";
 import "./Items.scss";
-import {formatDate} from "date-fns";
-import {parseDate} from "../utils/dates.ts";
+import {formatDate, parseJSON} from "date-fns";
 import ItemMenu from "../components/ItemMenu.tsx";
 
 interface FullItem extends Omit<Item, "linked_colleges" | "main_college"> {
@@ -44,7 +43,7 @@ const COLUMNS: GridColDef[] = [
             <Checkbox checked={params.value !== undefined} disabled/>
             {
                 params.value && <Typography variant="caption">
-                    Vu le {formatDate(parseDate(params.value), "dd/MM/yy")}
+                    Vu le {formatDate(parseJSON(params.value), "dd/MM/yy")}
                 </Typography>
             }
         </>)
