@@ -50,7 +50,7 @@ dependencies {
     implementation 'org.jsoup:jsoup:1.24.1'
     implementation 'tools.jackson.dataformat:jackson-dataformat-csv'
     implementation 'io.jsonwebtoken:jjwt-api:0.13.0'
-    implementation 'io.projectreactor.addons:reactor-extra:3.6.2' // PIN VERSION to fix D4J
+    implementation 'io.projectreactor.addons:reactor-extra:3.7.0' // PIN VERSION to fix D4J
     runtimeOnly 'io.jsonwebtoken:jjwt-impl:0.13.0'
     runtimeOnly 'io.jsonwebtoken:jjwt-jackson:0.13.0'
 
